@@ -69,16 +69,17 @@ Instructions pour Claude Code sur ce projet.
 - Nav2 : plus tard (robot roulant + carte de l'école nécessaires).
 
 ## Où on en est
-_Dernière mise à jour : 2026-11-17_
+_Dernière mise à jour : 2026-12-02_
 
 **Fait pendant cette séance :**
-- Capteurs remis en route (LiDAR branché après le boot, faux contact I2C de l'IMU), gyro recalibré (≈ 0 à l'arrêt).
-- **Fusion IMU + odométrie laser** (rf2o + `robot_localization`) → `odom → base_link`. À l'arrêt : dérive < 1 cm / 0,6° en 30 s (contre ~10 cm / 4° rf2o seul).
-- SLAM branché sur la fusion (sans faux `odom`) : carte `maps/carte_fusion` (salle ~5 × 3,5 m). ⚠ Faite **avant** la correction d'orientation du LiDAR → à refaire.
-- Orientation du LiDAR mesurée et corrigée (`base_link → base_laser` yaw −90°, pas d'inversion gauche/droite).
-- Skill `/fin-de-seance` aligné sur `main`.
+- Accès au Pi par **câble Ethernet + partage de connexion Windows** : IP `192.168.137.15` (WSL en mode réseau `mirrored`). Clé SSH du PC installée sur le Pi → `ssh ruben@192.168.137.15` sans mot de passe.
+- Température du Pi vérifiée : 47 °C, normal. (`vcgencmd` demande le groupe `video` : `sudo usermod -aG video ruben`, sinon `cat /sys/class/thermal/thermal_zone0/temp`.)
+- LiDAR branché après le boot → `/scan` absent malgré `ldlidar` « active » : `sudo systemctl restart ldlidar` → `/scan` à 10 Hz.
+- SLAM relancé sur le Pi (`nohup ... ros2 launch ~/fusion/slam.launch.py > ~/slam.log`) : rf2o 10 Hz, EKF 30 Hz, `/map` publié ; Foxglove sur `ws://192.168.137.15:8765`. Carte **pas encore refaite ni sauvegardée**.
+- ⚠ **IMU mal orientée** : au repos, accéléro ≈ x −0,3 / y +5,7 / z −9,35 (au lieu de z ≈ +8,6) → IMU **à l'envers et penchée d'environ 30°** (sauf si le robot n'était pas posé à plat). Le lacet (vyaw) utilisé par l'EKF serait alors inversé → carte faussée.
 
 **Prochaine étape :**
-- **Refaire la carte** avec le LiDAR bien orienté (`ros2 launch ~/fusion/slam.launch.py`, sauvegarde avec `save_map_timeout:=10.0`) et remplacer `maps/carte_fusion`.
-- Ensuite : tester la fusion robot roulant (ESP32/moteurs) ; positions réelles LiDAR/IMU avec l'équipe châssis.
-- Plus tard : covariances (IMU, rf2o) ; services robustes (attente du réseau et de `/dev/ttyUSB0` au boot, erreurs I2C) ; `sudo` sans mot de passe pour `systemctl restart ldlidar/imu` ; corriger `maps/README.md` (`scp`, `save_map_timeout`).
+- **Vérifier la fixation de l'IMU** : la remettre à plat, composants vers le haut, puis `sudo systemctl restart imu` (robot immobile) et contrôler `linear_acceleration.z ≈ +8,6`. Si elle doit rester montée ainsi, corriger `base_link → imu_link` dans `config/fusion.launch.py`.
+- Ensuite **refaire la carte** (robot déplacé à la main, lentement) et la sauvegarder avec `save_map_timeout:=10.0` pour remplacer `maps/carte_fusion`.
+- Mettre à jour la section « Raspberry Pi » (accès en `192.168.137.x` par Ethernet en plus de `robotpi.local`).
+- Plus tard : tester la fusion robot roulant (ESP32/moteurs) ; positions réelles LiDAR/IMU ; covariances ; services robustes au boot ; `sudo` sans mot de passe pour `systemctl restart ldlidar/imu` ; corriger `maps/README.md`.
