@@ -1,0 +1,18 @@
+# Lieux nommes sur la carte hall_propre (x, y en metres, cap en degres).
+# Ajouter un lieu : amener le robot devant la porte, puis  python3 lieux.py ajouter NOM
+'2.2':
+  cap: 172
+  x: -3.46
+  y: 6.33
+'2.3':
+  cap: 175.2
+  x: -3.553
+  y: 0.844
+fab:
+  cap: -104.9
+  x: 0.469
+  y: -0.272
+sam:
+  cap: -151
+  x: 2.38
+  y: 4.75

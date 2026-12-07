@@ -1,0 +1,50 @@
+#!/bin/bash
+# Demarrage automatique du robot guide : lance par le service utilisateur robot.service
+# (~/.config/systemd/user/robot.service), au branchement du Pi.
+#   1. Nav2 sur la carte du hall (+ fusion IMU/lidar, base_node, Foxglove)
+#   2. l'interface web (QR code) sur le port 8080
+#   3. la localisation automatique du robot sur la carte
+# Le robot demarre BLOQUE : il ne roule qu'apres ON sur l'interface.
+# Commandes (sans sudo) :
+#   systemctl --user stop robot      # tout arreter (avant une carto, des tests a la main...)
+#   systemctl --user start robot     # relancer
+#   systemctl --user status robot    # etat
+#   journalctl --user -u robot -f    # messages
+# Logs : /tmp/nav_hall.log, /tmp/interface_web.log, /tmp/localisation.log
+source /home/ruben/robot_env.sh
+CARTE=${CARTE:-/home/ruben/maps/hall_propre.yaml}
+OUTILS=/home/ruben/robot_ws/src/robot_nav/tools
+
+# "en cours" des le debut : l'interface refuse les destinations tant que ce n'est pas fini
+echo "Localisation..." > /tmp/localisation.log
+ros2 launch robot_nav navigation.launch.py base:=true map:="$CARTE" > /tmp/nav_hall.log 2>&1 &
+NAV=$!
+python3 -u "$OUTILS/interface_web.py" > /tmp/interface_web.log 2>&1 &
+WEB=$!
+trap 'kill -TERM $NAV $WEB 2>/dev/null; wait; exit 0' TERM INT
+
+# Attendre que Nav2 soit pret (AMCL actif), 90 s maximum
+for _ in $(seq 1 90); do
+    grep -q "lifecycle_manager_navigation.*Managed nodes are active" /tmp/nav_hall.log 2>/dev/null && break
+    sleep 1
+done
+sleep 3
+echo "Localisation..." > /tmp/localisation.log
+for essai in 1 2 3; do
+    if timeout 90 python3 -u "$OUTILS/localiser.py" > /tmp/localisation.tmp 2>&1 \
+            && grep -q "Position envoyee" /tmp/localisation.tmp; then
+        mv /tmp/localisation.tmp /tmp/localisation.log
+        break
+    fi
+    echo "essai $essai rate" >> /tmp/localisation.log
+    sleep 5
+done
+grep -q "Position envoyee" /tmp/localisation.log || echo "ECHEC de la localisation" >> /tmp/localisation.log
+cat /tmp/localisation.log
+
+# Si Nav2 ou l'interface s'arrete, on arrete tout : systemd relance l'ensemble
+wait -n $NAV $WEB
+echo "Un processus s'est arrete : relance complete"
+kill -TERM $NAV $WEB 2>/dev/null
+wait
+exit 1

@@ -1,0 +1,12 @@
+# Dossiers generes par colcon (ROS 2)
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+
+# Cle de l interface web et QR codes (contiennent la cle)
+.robot_web_cle
+qr_robot*

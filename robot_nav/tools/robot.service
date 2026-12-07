@@ -1,0 +1,17 @@
+# Service UTILISATEUR (pas besoin de sudo pour l'arreter / le relancer).
+# Installation : cp robot.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#                systemctl --user enable robot
+# Demarrage au branchement sans session ouverte : sudo loginctl enable-linger ruben (une fois)
+[Unit]
+Description=Robot guide : Nav2 + interface web + localisation (tools/demarrage.sh)
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /home/ruben/robot_ws/src/robot_nav/tools/demarrage.sh
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

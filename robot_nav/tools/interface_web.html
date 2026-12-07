@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#14171c">
+<title>Robot guide</title>
+<style>
+  :root { --fond:#14171c; --carte:#1f242c; --texte:#eef1f5; --gris:#8a93a0;
+          --rouge:#e5383b; --vert:#2bb673; --bleu:#3a86ff; --orange:#f4a261; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         background:var(--fond); color:var(--texte); user-select:none; }
+  main { max-width:520px; margin:0 auto; padding:14px 14px 40px; }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  h1 { font-size:20px; margin:0; font-weight:650; }
+  .lien { font-size:13px; color:var(--gris); display:flex; align-items:center; gap:6px; }
+  .point { width:10px; height:10px; border-radius:50%; background:var(--gris); }
+  .point.ok { background:var(--vert); } .point.ko { background:var(--rouge); }
+  button { font:inherit; border:0; border-radius:16px; color:#fff; cursor:pointer;
+           transition:transform .06s, opacity .2s; }
+  button:active { transform:scale(.97); }
+  #stop { width:100%; height:120px; background:var(--rouge); font-size:38px; font-weight:800;
+          letter-spacing:3px; box-shadow:0 6px 0 #9d1c1f; margin-bottom:14px; }
+  #stop:active { box-shadow:0 2px 0 #9d1c1f; transform:translateY(4px); }
+  #on { width:100%; height:64px; background:var(--carte); border:3px solid var(--vert);
+        color:var(--vert); font-size:24px; font-weight:750; margin-bottom:14px; }
+  #on.actif { background:var(--vert); color:#fff; }
+  #etat { background:var(--carte); border-radius:16px; padding:14px 16px; margin-bottom:18px;
+          min-height:76px; }
+  #etat .titre { font-size:19px; font-weight:650; }
+  #etat .detail { color:var(--gris); font-size:15px; margin-top:4px; }
+  #etat.alerte { border-left:6px solid var(--orange); }
+  #etat.bon { border-left:6px solid var(--vert); }
+  #etat.erreur { border-left:6px solid var(--rouge); }
+  .barre { height:8px; background:#2c333d; border-radius:4px; margin-top:10px; overflow:hidden; }
+  .barre div { height:100%; background:var(--bleu); width:0; transition:width .4s; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:1px; color:var(--gris);
+       margin:0 0 10px; font-weight:600; }
+  #lieux { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .lieu { height:84px; background:var(--carte); font-size:22px; font-weight:650;
+          border:2px solid #2c333d; }
+  .lieu.dest { border-color:var(--bleu); background:#1c2a44; }
+  .lieu:disabled { opacity:.35; }
+  #message { position:fixed; left:50%; bottom:20px; transform:translateX(-50%);
+             background:#000c; padding:12px 18px; border-radius:12px; font-size:15px;
+             max-width:90%; text-align:center; opacity:0; transition:opacity .3s; pointer-events:none; }
+  #message.vu { opacity:1; }
+  .vide { color:var(--gris); grid-column:1 / -1; text-align:center; padding:20px; }
+  #bras { width:100%; height:64px; margin-top:18px; background:var(--carte); font-size:20px;
+          font-weight:650; border:2px solid #9b5de5; color:#c9a7f5; }
+  #bras.on { background:#9b5de5; color:#fff; }
+  #bras:disabled { opacity:.35; }
+  #reloc { width:100%; height:56px; margin-top:26px; background:var(--carte); font-size:18px;
+           font-weight:600; border:2px solid var(--orange); color:var(--orange); }
+  #reloc:disabled { opacity:.5; }
+  .aide { color:var(--gris); font-size:13px; text-align:center; margin:8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Robot guide</h1>
+    <div class="lien"><span class="point" id="point"></span><span id="lien">connexion...</span></div>
+  </header>
+
+  <button id="stop">STOP</button>
+  <button id="on">ON</button>
+
+  <div id="etat"><div class="titre" id="titre">...</div><div class="detail" id="detail"></div>
+    <div class="barre" id="barre" hidden><div id="barre_in"></div></div></div>
+
+  <h2>Destinations</h2>
+  <div id="lieux"><div class="vide">Chargement...</div></div>
+
+  <button id="bras">Bras : arrêtés</button>
+  <button id="reloc">Relocaliser</button>
+  <p class="aide">Si le robot est perdu : laisse-le immobile, éloigne les gens, puis Relocaliser.</p>
+</main>
+<div id="message"></div>
+
+<script>
+const K = new URLSearchParams(location.search).get('k') || '';
+const q = (p, extra='') => p + '?k=' + encodeURIComponent(K) + extra;
+const $ = id => document.getElementById(id);
+let etat = null, distDepart = null, lieuxAffiches = '';
+
+function message(t) {
+  const m = $('message'); m.textContent = t; m.classList.add('vu');
+  clearTimeout(message.t); message.t = setTimeout(() => m.classList.remove('vu'), 3500);
+}
+
+async function post(chemin, extra='') {
+  try {
+    const r = await fetch(q(chemin, extra), {method: 'POST'});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) message(d.erreur || ('Erreur ' + r.status));
+    rafraichir();
+    return r.ok;
+  } catch (e) { message('Pas de connexion avec le robot'); return false; }
+}
+
+// STOP au premier contact du doigt (pas au relachement) et sans cle
+$('stop').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (navigator.vibrate) navigator.vibrate(80);
+  fetch('/api/stop', {method: 'POST'}).then(rafraichir)
+    .catch(() => message('STOP NON TRANSMIS : pas de connexion !'));
+});
+$('on').addEventListener('click', () => post('/api/on'));
+$('bras').addEventListener('click', () => {
+  const on = !(etat && etat.bras);
+  post('/api/bras', '&on=' + (on ? '1' : '0'));
+});
+$('reloc').addEventListener('click', () => {
+  if (confirm('Relocaliser ? Le trajet en cours est annulé et le robot doit rester immobile ~15 s.'))
+    post('/api/relocaliser').then(ok => { if (ok) message('Localisation lancée : ne bouge pas le robot'); });
+});
+
+function afficherLieux(liste, actif, dest, enRoute) {
+  const cleListe = liste.join('|');
+  if (cleListe !== lieuxAffiches) {
+    lieuxAffiches = cleListe;
+    const box = $('lieux'); box.innerHTML = '';
+    if (!liste.length) box.innerHTML = '<div class="vide">Aucun lieu enregistré</div>';
+    for (const nom of liste) {
+      const b = document.createElement('button');
+      b.className = 'lieu'; b.textContent = nom; b.dataset.nom = nom;
+      b.addEventListener('click', () => {
+        distDepart = null;
+        post('/api/aller', '&lieu=' + encodeURIComponent(nom))
+          .then(ok => { if (ok) message('En route vers ' + nom); });
+      });
+      box.appendChild(b);
+    }
+  }
+  for (const b of document.querySelectorAll('.lieu')) {
+    b.disabled = !actif;
+    b.classList.toggle('dest', enRoute && b.dataset.nom === dest);
+  }
+}
+
+function afficher(e) {
+  etat = e;
+  const n = e.nav, enRoute = n.statut === 'en route';
+  $('on').classList.toggle('actif', e.actif);
+  $('on').textContent = e.actif ? 'ACTIF' : 'ON';
+  let titre, detail = '', classe = '';
+  const loc = e.loc;
+  if (!e.base) { titre = 'Robot injoignable'; detail = 'Démarrage en cours, ou programme moteurs arrêté.'; classe = 'erreur'; }
+  else if (loc && loc.statut === 'en cours') { titre = 'Localisation en cours...'; detail = 'Le robot cherche où il est sur la carte : ne le bouge pas (10 à 20 s).'; classe = 'alerte'; }
+  else if (loc && loc.statut === 'echec') { titre = 'Robot perdu'; detail = 'Localisation ratée : place-le dans le hall, loin des gens, puis appuie sur Relocaliser.'; classe = 'erreur'; }
+  else if (loc && loc.statut === 'douteuse') { titre = 'Position douteuse (score ' + loc.score + ')'; detail = 'Éloigne les gens du robot puis appuie sur Relocaliser.'; classe = 'erreur'; }
+  else if (e.source === 'clavier') { titre = 'Mode MANUEL (clavier)'; detail = 'Le clavier a la main : passe-le en AUTO (touche a).'; classe = 'alerte'; }
+  else if (!e.actif) { titre = 'Robot bloqué'; detail = 'Appuie sur ON pour autoriser les déplacements.'; classe = 'alerte'; }
+  else if (enRoute) { titre = 'En route vers ' + n.dest; detail = n.reste != null ? ('Reste ' + n.reste.toFixed(1) + ' m') : 'Calcul du trajet...'; classe = 'bon'; }
+  else if (n.statut === 'arrive') { titre = 'Arrivé : ' + n.dest; detail = 'Choisis la prochaine destination.'; classe = 'bon'; }
+  else if (n.statut === 'echec') { titre = 'Échec vers ' + n.dest; detail = 'Chemin bloqué ou robot coincé.'; classe = 'erreur'; }
+  else if (n.statut === 'refuse') { titre = 'Trajet refusé'; detail = 'Nav2 a refusé la destination.'; classe = 'erreur'; }
+  else if (n.statut === 'stop' || n.statut === 'annule') { titre = 'Arrêté'; detail = n.dest ? ('Trajet vers ' + n.dest + ' annulé.') : ''; classe = 'alerte'; }
+  else { titre = 'Prêt'; detail = 'Choisis une destination.'; classe = 'bon'; }
+  $('titre').textContent = titre; $('detail').textContent = detail;
+  $('bras').classList.toggle('on', !!e.bras);
+  $('bras').textContent = e.bras ? 'Bras : en mouvement' : 'Bras : arrêtés';
+  $('bras').disabled = !e.base;
+  $('reloc').disabled = !e.base || (loc && loc.statut === 'en cours');
+  $('reloc').textContent = (loc && loc.statut === 'en cours') ? 'Localisation...' : 'Relocaliser';
+  $('etat').className = classe;
+  // barre de progression
+  if (enRoute && n.reste != null) {
+    if (distDepart === null || n.reste > distDepart) distDepart = n.reste;
+    $('barre').hidden = false;
+    $('barre_in').style.width = (distDepart > 0 ? 100 * (1 - n.reste / distDepart) : 0) + '%';
+  } else { $('barre').hidden = true; if (!enRoute) distDepart = null; }
+  const locOk = !loc || loc.statut === 'ok';
+  afficherLieux(e.lieux, e.actif && e.base && e.source !== 'clavier' && locOk, n.dest, enRoute);
+}
+
+let echecs = 0;
+async function rafraichir() {
+  try {
+    const r = await fetch(q('/api/etat'), {cache: 'no-store'});
+    if (r.status === 403) { $('lien').textContent = 'lien invalide'; $('point').className = 'point ko'; return; }
+    afficher(await r.json());
+    echecs = 0; $('point').className = 'point ok'; $('lien').textContent = 'connecté';
+  } catch (e) {
+    if (++echecs >= 2) { $('point').className = 'point ko'; $('lien').textContent = 'connexion perdue'; }
+  }
+}
+setInterval(rafraichir, 700);
+rafraichir();
+</script>
+</body>
+</html>
