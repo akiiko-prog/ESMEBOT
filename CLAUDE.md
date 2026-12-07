@@ -69,17 +69,15 @@ Instructions pour Claude Code sur ce projet.
 - Nav2 : plus tard (robot roulant + carte de l'école nécessaires).
 
 ## Où on en est
-_Dernière mise à jour : 2026-12-02_
+_Dernière mise à jour : 2026-12-07_
 
-**Fait pendant cette séance :**
-- Accès au Pi par **câble Ethernet + partage de connexion Windows** : IP `192.168.137.15` (WSL en mode réseau `mirrored`). Clé SSH du PC installée sur le Pi → `ssh ruben@192.168.137.15` sans mot de passe.
-- Température du Pi vérifiée : 47 °C, normal. (`vcgencmd` demande le groupe `video` : `sudo usermod -aG video ruben`, sinon `cat /sys/class/thermal/thermal_zone0/temp`.)
-- LiDAR branché après le boot → `/scan` absent malgré `ldlidar` « active » : `sudo systemctl restart ldlidar` → `/scan` à 10 Hz.
-- SLAM relancé sur le Pi (`nohup ... ros2 launch ~/fusion/slam.launch.py > ~/slam.log`) : rf2o 10 Hz, EKF 30 Hz, `/map` publié ; Foxglove sur `ws://192.168.137.15:8765`. Carte **pas encore refaite ni sauvegardée**.
-- ⚠ **IMU mal orientée** : au repos, accéléro ≈ x −0,3 / y +5,7 / z −9,35 (au lieu de z ≈ +8,6) → IMU **à l'envers et penchée d'environ 30°** (sauf si le robot n'était pas posé à plat). Le lacet (vyaw) utilisé par l'EKF serait alors inversé → carte faussée.
+**Fait depuis la dernière séance (04/12 → 07/12) :**
+- Fusion et SLAM déplacés dans le paquet ROS `robot_nav/` (remplace `config/` et `~/fusion/`) : position réelle du lidar (0,10 / 0,01 / 1,17 m) et de l'IMU fixée au châssis (mesurée par `tools/mesure_imu.py`), balayage recentré `/scan_rf2o` pour rf2o (il comptait l'avance à l'envers), EKF sur la position rf2o en mode différentiel. Mesuré : 2,0 m réels = 2,0 m odométrie.
+- Carte du hall entier : `maps/hall` et `maps/hall_propre` (nettoyée, utilisée par Nav2).
+- Localisation automatique `tools/localiser.py` : score 0,8–0,95 dans le hall.
+- Le robot roule et navigue seul (voir les branches `Deplacer` et `autonome`). Accès au Pi par le Wi-Fi IONIS désormais (adresse dans le récap de l'équipe, volontairement pas dans ce dépôt public).
+- ⚠ Les sections « Capteurs » et « Fusion et SLAM » ci-dessus décrivent l'ancienne version (lidar à 0,18 m, IMU à plat, vx/vy de rf2o) : se fier au `README.md` de la branche.
 
 **Prochaine étape :**
-- **Vérifier la fixation de l'IMU** : la remettre à plat, composants vers le haut, puis `sudo systemctl restart imu` (robot immobile) et contrôler `linear_acceleration.z ≈ +8,6`. Si elle doit rester montée ainsi, corriger `base_link → imu_link` dans `config/fusion.launch.py`.
-- Ensuite **refaire la carte** (robot déplacé à la main, lentement) et la sauvegarder avec `save_map_timeout:=10.0` pour remplacer `maps/carte_fusion`.
-- Mettre à jour la section « Raspberry Pi » (accès en `192.168.137.x` par Ethernet en plus de `robotpi.local`).
-- Plus tard : tester la fusion robot roulant (ESP32/moteurs) ; positions réelles LiDAR/IMU ; covariances ; services robustes au boot ; `sudo` sans mot de passe pour `systemctl restart ldlidar/imu` ; corriger `maps/README.md`.
+- Cartographier les couloirs en haut et en bas à gauche du hall (vus seulement de loin) avant d'y mettre des salles.
+- Obstacles bas (tables, chaises, enfants) invisibles pour le lidar à 1,17 m : 2e capteur bas ou zones interdites sur la carte.
