@@ -17,11 +17,24 @@ OUTILS=/home/ruben/robot_ws/src/robot_nav/tools
 
 # "en cours" des le debut : l'interface refuse les destinations tant que ce n'est pas fini
 echo "Localisation..." > /tmp/localisation.log
-ros2 launch robot_nav navigation.launch.py base:=true map:="$CARTE" > /tmp/nav_hall.log 2>&1 &
-NAV=$!
 python3 -u "$OUTILS/interface_web.py" > /tmp/interface_web.log 2>&1 &
 WEB=$!
+NAV=
 trap 'kill -TERM $NAV $WEB 2>/dev/null; wait; exit 0' TERM INT
+
+# Attendre que l'horloge soit a l'heure (NTP) AVANT de lancer la navigation.
+# Le Pi n'a pas de pile pour son horloge : il demarre avec quelques minutes de retard,
+# puis l'heure saute d'un coup quand le Wi-Fi la corrige. Si ROS tourne deja, l'odometrie
+# voit 4-5 min passer entre deux scans et la position part a des centaines de metres
+# (08/12). 120 s maximum : sans reseau, on demarre quand meme.
+for _ in $(seq 1 120); do
+    [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" = "yes" ] && break
+    sleep 1
+done
+echo "Horloge synchronisee : $(timedatectl show -p NTPSynchronized --value 2>/dev/null)"
+
+ros2 launch robot_nav navigation.launch.py base:=true map:="$CARTE" > /tmp/nav_hall.log 2>&1 &
+NAV=$!
 
 # Attendre que Nav2 soit pret (AMCL actif), 90 s maximum
 for _ in $(seq 1 90); do
