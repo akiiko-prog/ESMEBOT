@@ -1,0 +1,17 @@
+{
+  // Ctrl+Maj+B : lance le faux robot, puis ouvre http://localhost:8080/?k=test
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Aperçu du site (faux robot)",
+      "type": "shell",
+      "command": "python",
+      "args": ["faux_robot.py"],
+      "options": { "cwd": "${workspaceFolder}/robot_nav/tools/apercu" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    }
+  ]
+}
