@@ -28,8 +28,22 @@ from urllib.parse import parse_qs, urlparse
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(ICI, '..', 'interface_web.html')
+
+# Rechargement automatique (apercu seulement, jamais sur le Pi) : ce petit script est
+# ajoute a la page envoyee ; il demande toutes les 0,5 s si un fichier a change.
+RECHARGE = b'''<script>(function(){let v=null;setInterval(async()=>{try{
+const r=await fetch('/__version',{cache:'no-store'});const d=await r.json();
+if(v!==null&&d.v!==v)location.reload();v=d.v;}catch(e){}},500);})();</script>
+'''
+
+
+def version_fichiers():
+    """Date de derniere modification de la page et des fichiers a cote (logo, police...)."""
+    dossier = os.path.join(ICI, '..')
+    return max(os.path.getmtime(os.path.join(dossier, n)) for n in os.listdir(dossier)
+               if os.path.isfile(os.path.join(dossier, n)))
 CLE = 'test'
-LIEUX = {'2.2': 9.0, '2.3': 6.5, 'fab': 4.0, 'sam': 7.5}  # nom -> distance depuis le hall (m)
+LIEUX = {'Parcours': 9.0, 'Admissions': 6.5, 'FabLab': 4.0, 'Accueil': 7.5}  # nom -> distance depuis le hall (m)
 VITESSE = 0.5  # m/s
 
 
@@ -133,8 +147,13 @@ class H(BaseHTTPRequestHandler):
         if u.path == '/':
             if q.get('k', [''])[0] != CLE:
                 return self.envoyer(403, '<h1>Lien invalide : ajoute ?k=test</h1>', 'text/html')
-            with open(PAGE, 'rb') as f:  # relu a chaque fois : F5 suffit apres une modif
-                return self.envoyer(200, f.read(), 'text/html')
+            with open(PAGE, 'rb') as f:  # relu a chaque fois
+                page = f.read()
+            # apercu seulement : la page se recharge seule des qu'on enregistre un fichier
+            page = page.replace(b'</body>', RECHARGE + b'</body>', 1)
+            return self.envoyer(200, page, 'text/html')
+        if u.path == '/__version':
+            return self.envoyer(200, {'v': version_fichiers()})
         if u.path == '/api/etat':
             if q.get('k', [''])[0] != CLE:
                 return self.envoyer(403, {'erreur': 'cle'})

@@ -29,8 +29,9 @@ Toutes les adresses prennent `?k=<clé>` sauf STOP.
   prêt (ON, localisation ok, pas en mode clavier).
 - Un seul fichier HTML autonome : pas de framework, pas de CDN, pas d'Internet (le téléphone
   est sur le Wi-Fi de l'école, le Pi n'a pas forcément Internet). Une image ou une police
-  peut être un fichier à côté de la page (le faux robot les sert ; penser à le faire aussi
-  dans interface_web.py) ou être intégrée en data: URL.
+  peut être un fichier à côté de la page : le faux robot sert tout le dossier, mais
+  interface_web.py n'envoie que les fichiers listés dans `FICHIERS` (aujourd'hui
+  KumbhSans.woff2 et logo_esme.png) : y ajouter tout nouveau fichier. Sinon, data: URL.
 - Mobile d'abord (écran ~390 px), gros boutons, lisible par des familles.
 - Ne jamais écrire la vraie clé du QR code, l'IP ou l'adresse MAC du Pi dans le dépôt
   (dépôt public). La clé de test du faux robot est `test`.
@@ -43,3 +44,19 @@ vert en bas, logo ESME blanc.
 ## Git
 Branches par lot : `autonome` (ce site), `reperer`, `Deplacer`, `presenter`. Ruben pousse
 lui-même ; ne pas pousser sur `main` sans son accord.
+
+## Où on en est
+_Dernière mise à jour : 10 décembre 2026_
+
+**Fait pendant cette séance :**
+- Aperçu à côté du code : le faux robot recharge la page tout seul à chaque `Ctrl+S`.
+- Page aux couleurs ESME (fond bleu clair, bandeau bleu + liseré vert, destinations bleues,
+  bras en rose), police Kumbh Sans et logo ESME posés à côté de la page ; STOP inchangé.
+- `interface_web.py` envoie aussi la police et le logo (liste `FICHIERS`), testé sur PC
+  avec un faux ROS.
+- Lieux renommés (Accueil, FabLab, Parcours, Admissions) dans `maps/hall_lieux.yaml`,
+  ordre des boutons fixé par `ORDRE` (6 cases, 2 encore libres), bouton des bras plus clair.
+
+**Prochaine étape :**
+- Tester sur le vrai Pi : copier `hall_lieux.yaml` (nouveaux noms), vérifier que la police
+  et le logo s'affichent sur un téléphone, puis enregistrer les 2 destinations manquantes.

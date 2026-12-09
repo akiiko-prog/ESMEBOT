@@ -34,6 +34,9 @@ import lieux  # noqa: E402  (meme dossier : charger(), fichier())
 
 CLE_FICHIER = os.path.expanduser('~/.robot_web_cle')
 PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'interface_web.html')
+# Fichiers poses a cote de la page (police, logo) : seuls ceux-ci sont envoyes, sans cle
+# (rien de secret dedans). Pour en ajouter un, l'ajouter ici ET dans apercu/faux_robot.py.
+FICHIERS = {'/KumbhSans.woff2': 'font/woff2', '/logo_esme.png': 'image/png'}
 
 
 def cle_secrete():
@@ -292,6 +295,17 @@ def handler_pour(robot, cle):
                 if not self.cle_ok(q):
                     return self.envoyer(403, {'erreur': 'cle'})
                 return self.envoyer(200, robot.etat())
+            if u.path in FICHIERS:
+                chemin = os.path.join(os.path.dirname(PAGE), u.path.lstrip('/'))
+                if os.path.isfile(chemin):
+                    with open(chemin, 'rb') as f:
+                        corps = f.read()
+                    self.send_response(200)
+                    self.send_header('Content-Type', FICHIERS[u.path])
+                    self.send_header('Cache-Control', 'max-age=86400')
+                    self.send_header('Content-Length', str(len(corps)))
+                    self.end_headers()
+                    return self.wfile.write(corps)
             self.envoyer(404, {'erreur': 'introuvable'})
 
         def do_POST(self):

@@ -1,0 +1,4 @@
+Kumbh Sans (police variable, graisses 400 à 800, caractères latins dont les accents français)
+Copyright The Kumbh Sans Project Authors (https://github.com/xconsau/KumbhSans)
+Distribuée sous licence SIL Open Font License 1.1 : https://openfontlicense.org
+Fichier obtenu depuis Google Fonts. Libre d'utilisation et de redistribution avec ce fichier.

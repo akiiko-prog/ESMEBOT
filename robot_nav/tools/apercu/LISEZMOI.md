@@ -10,7 +10,9 @@ la même page avec un robot simulé : on peut tout tester sans le Pi.
    `cd robot_nav/tools/apercu` puis `python faux_robot.py`
 3. `Ctrl+Maj+P` → « Simple Browser: Show » → `http://localhost:8080/?k=test`
    (ou dans Chrome, avec F12 → mode téléphone pour voir la taille d'un écran de mobile).
-4. Après chaque modification du HTML : recharger l'aperçu (bouton ↻ ou F5).
+4. Pour l'avoir à côté du code : faire glisser l'onglet de l'aperçu vers le bord droit de
+   l'éditeur. L'aperçu se recharge tout seul à chaque `Ctrl+S` du HTML (ou d'une image à
+   côté). Ce rechargement automatique n'existe que dans l'aperçu, pas sur le vrai robot.
 
 Scénarios : ajouter à l'adresse `&panne=base`, `&panne=perdu`, `&panne=douteuse`,
 `&panne=clavier` ou `&panne=vide`.

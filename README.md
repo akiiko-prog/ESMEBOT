@@ -23,9 +23,9 @@ Trajets mesurés dans le hall :
 
 | Trajet | Distance | Temps |
 |---|---|---|
-| sam → 2.2 | 6,3 m | 24 s |
-| 2.2 → fab | 7,9 m | 30 s |
-| fab → 2.2 → sam | ~14 m | |
+| Accueil → Parcours | 6,3 m | 24 s |
+| Parcours → FabLab | 7,9 m | 30 s |
+| FabLab → Parcours → Accueil | ~14 m | |
 
 Aucun de ces trajets n'a eu besoin d'une manœuvre de secours. Le robot arrive à environ 20 cm du point enregistré.
 
@@ -54,14 +54,14 @@ Quelques règles qu'on a ajoutées après les essais :
 ```bash
 python3 lieux.py ajouter salle_101   # enregistre la position actuelle du robot
 python3 lieux.py liste
-python3 lieux.py aller fab 2.2       # va au fab, puis à la 2.2
+python3 lieux.py aller FabLab Parcours   # va au FabLab, puis aux Parcours
 ```
 
 Pour ajouter une salle : amener le robot au clavier devant la porte, **tourné comme il doit arriver**, puis `ajouter`. La nouvelle salle apparaît toute seule sur la page.
 
 Le robot (84,5 cm de large) ne passe probablement pas les portes : il guide donc jusqu'à la porte.
 
-Lieux actuels : `2.2`, `2.3`, `fab`, `sam`. Ils ne valent que pour la carte `hall_propre`.
+Lieux actuels : `Accueil`, `FabLab`, `Parcours`, `Admissions` (dans cet ordre sur la page : voir `ORDRE` dans `interface_web.html`). Ils ne valent que pour la carte `hall_propre`.
 
 ## La navigation (`launch/navigation.launch.py`, `config/nav2_params.yaml`)
 
