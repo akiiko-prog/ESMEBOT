@@ -56,7 +56,7 @@ _Dernière mise à jour : 10 décembre 2026_
 `maps/hall_lieux.yaml`, ordre des boutons par `ORDRE` (6 cases, 2 libres), aperçu qui se
 recharge à chaque `Ctrl+S`.
 
-**Fait pendant cette séance (pas encore commité) :**
+**Fait pendant cette séance (commit fd2425c) :**
 - STOP et ON dans un bloc `#commandes` : STOP grand (134 px, rouge vif + halo) quand le
   robot bouge ou que la connexion est perdue, petit (60 px) à l'arrêt, ON grandit alors.
   Hauteur totale constante (la page ne saute pas), animation « bloop » de 0,5 s.
@@ -68,7 +68,7 @@ recharge à chaque `Ctrl+S`.
 - Règle de sécurité du STOP réécrite dans ce fichier ; ambitions ajoutées plus bas.
 
 **Prochaine étape :**
-- Vérifier les nouveaux boutons dans l'aperçu puis commiter (Ruben pousse lui-même).
+- Vérifier les nouveaux boutons dans l'aperçu (STOP grand/petit, bras, Relocaliser).
 - Tester sur le vrai Pi : copier `hall_lieux.yaml` (nouveaux noms), vérifier que la police
   et le logo s'affichent sur un téléphone, puis enregistrer les 2 destinations manquantes.
 
