@@ -2,6 +2,13 @@
 
 Instructions pour Claude Code sur ce projet.
 
+## Plan du dépôt (rangé le 10/12)
+Voir « Plan du dépôt » dans `README.md`. Outils : `tools/localiser.py` (ne pas déplacer : `autonome` le cherche là),
+`tools/localisation/voir_carte_en_direct.py` (ex `vue_nav.py`), `tools/cartographie/nettoyer_carte.py`,
+`tools/reglages/mesurer_inclinaison_imu.py` (ex `mesure_imu.py`). Ancien `config/` → `archives/fusion_novembre/`,
+`docs/` → `images/`, `maps/carte_fusion.*` → `maps/anciennes/`. Ne pas renommer `robot_nav`, les launch, les yaml de config,
+`hall_propre`, `~/maps`.
+
 ## Contexte
 - Robot autonome qui guide les familles aux portes ouvertes de l'ESME (bouton → destination). Équipe de 7.
 - Cette branche couvre la **perception** : LiDAR + IMU, et leur fusion pour le SLAM.
@@ -54,7 +61,7 @@ Instructions pour Claude Code sur ce projet.
 
 ## Fusion et SLAM
 - Paquets sur le Pi : `slam_toolbox` (2.8.5, nœud à cycle de vie → lancé via son `online_async_launch.py`), `nav2_map_server`, `robot_localization` (apt), `foxglove_bridge`, et `rf2o_laser_odometry` compilé depuis les sources dans `~/rf2o_ws` (branche `ros2` de MAPIRlab, pas de paquet apt pour Jazzy).
-- Fichiers versionnés dans `config/`, copiés sur le Pi dans `~/fusion/` (par `ssh ... "cat > ..."`) :
+- (Ancienne version, aujourd'hui dans `archives/fusion_novembre/`.) Fichiers versionnés dans `config/`, copiés sur le Pi dans `~/fusion/` (par `ssh ... "cat > ..."`) :
   - `ekf.yaml` : EKF `robot_localization` en 2D. **vx, vy** depuis `/odom_rf2o`, **vyaw** depuis `/imu`, sans recouvrement, car rf2o et `imu_node` publient des covariances nulles (« mesure parfaite »). Publie `odom → base_link` et `/odometry/filtered` (30 Hz).
   - `fusion.launch.py` : rf2o (`publish_tf: false`) + EKF + `base_link → imu_link` (**provisoire** : identité).
   - `slam.launch.py` : fusion + slam_toolbox + foxglove_bridge (port 8765).
@@ -72,7 +79,7 @@ Instructions pour Claude Code sur ce projet.
 _Dernière mise à jour : 2026-12-07_
 
 **Fait depuis la dernière séance (04/12 → 07/12) :**
-- Fusion et SLAM déplacés dans le paquet ROS `robot_nav/` (remplace `config/` et `~/fusion/`) : position réelle du lidar (0,10 / 0,01 / 1,17 m) et de l'IMU fixée au châssis (mesurée par `tools/mesure_imu.py`), balayage recentré `/scan_rf2o` pour rf2o (il comptait l'avance à l'envers), EKF sur la position rf2o en mode différentiel. Mesuré : 2,0 m réels = 2,0 m odométrie.
+- Fusion et SLAM déplacés dans le paquet ROS `robot_nav/` (remplace `config/` et `~/fusion/`) : position réelle du lidar (0,10 / 0,01 / 1,17 m) et de l'IMU fixée au châssis (mesurée par `tools/reglages/mesurer_inclinaison_imu.py`), balayage recentré `/scan_rf2o` pour rf2o (il comptait l'avance à l'envers), EKF sur la position rf2o en mode différentiel. Mesuré : 2,0 m réels = 2,0 m odométrie.
 - Carte du hall entier : `maps/hall` et `maps/hall_propre` (nettoyée, utilisée par Nav2).
 - Localisation automatique `tools/localiser.py` : score 0,8–0,95 dans le hall.
 - Le robot roule et navigue seul (voir les branches `Deplacer` et `autonome`). Accès au Pi par le Wi-Fi IONIS désormais (adresse dans le récap de l'équipe, volontairement pas dans ce dépôt public).

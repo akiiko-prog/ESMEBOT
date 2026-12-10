@@ -10,9 +10,30 @@ Les autres morceaux :
 - `Deplacer` : firmware ESP32 et pilote des moteurs. Il contient aussi `scan_normalizer`, utilisé ici.
 - `autonome` : navigation Nav2, lieux, interface téléphone, démarrage automatique.
 
-![Le robot localisé sur la carte du hall](docs/hall_localise.png)
+![Le robot localisé sur la carte du hall](images/hall_localise.png)
 
 *La carte du hall (noir), ce que voit le lidar en direct (rouge) et le robot (bleu). Quand le rouge tombe sur le noir, le robot sait où il est.*
+
+## Plan du dépôt
+
+```
+maps/                         les cartes (une carte = un .pgm + un .yaml)
+├── hall_propre.*             le hall nettoyé : celle qu'utilise la navigation
+├── hall.*                    le hall avant nettoyage
+└── anciennes/carte_fusion.*  ancienne carte d'une salle (novembre)
+robot_nav/                    le paquet ROS 2 (noms imposés par ROS : ne pas renommer)
+├── config/                   ekf.yaml (fusion), mapper_params_online_async.yaml (SLAM)
+├── launch/                   fusion.launch.py, cartographie.launch.py
+└── tools/
+    ├── localiser.py          localisation automatique (ne pas déplacer, voir plus bas)
+    ├── localisation/voir_carte_en_direct.py
+    ├── cartographie/nettoyer_carte.py
+    └── reglages/mesurer_inclinaison_imu.py
+images/                       les images de ce README
+archives/fusion_novembre/     première version de la fusion, gardée pour l'historique
+```
+
+Sur le Pi, les trois branches réunies donnent `~/robot_ws/src/robot_base` et `~/robot_ws/src/robot_nav`.
 
 ## Les capteurs
 
@@ -25,7 +46,7 @@ Les deux sont lancés au démarrage du Pi par les services `ldlidar` et `imu`.
 
 La position du lidar est déclarée dans le driver, sur le Pi : `~/ldlidar_ros2_ws/src/ldlidar_stl_ros2/launch/ld19.launch.py`. Le TF `base_link → base_laser` vaut `0.10 0.01 1.17 -1.5708 0 0`. Après une modification, il faut recompiler ce paquet et relancer `sudo systemctl restart ldlidar`.
 
-L'inclinaison de l'IMU est mesurée par `tools/mesure_imu.py` (robot immobile), puis reportée dans `launch/fusion.launch.py`.
+L'inclinaison de l'IMU est mesurée par `tools/reglages/mesurer_inclinaison_imu.py` (robot immobile), puis reportée dans `launch/fusion.launch.py`.
 
 ## L'odométrie sans encodeurs
 
@@ -33,7 +54,7 @@ Les moteurs n'ont pas d'encodeurs. Le mouvement du robot vient donc de deux sour
 - **rf2o** compare deux balayages lidar successifs et en déduit le déplacement ;
 - le **gyroscope de l'IMU** donne la vitesse de rotation.
 
-Un filtre de Kalman (`robot_localization`, config `config/ekf.yaml`) fusionne les deux et publie `/odometry/filtered` et le repère `odom → base_link`.
+Un filtre de Kalman (`robot_localization`, config `robot_nav/config/ekf.yaml`) fusionne les deux et publie `/odometry/filtered` et le repère `odom → base_link`.
 
 Deux pièges qu'on a mis du temps à trouver :
 1. **rf2o suppose un balayage de −180° à +180°**, alors que notre lidar donne 0° à 360°. Résultat : l'avance était comptée à l'envers, et au premier essai de navigation le robot a roulé 3 m à l'aveugle. On lui donne maintenant un balayage recentré, `/scan_rf2o`, produit par `scan_normalizer` avec `centrer: true`.
@@ -61,12 +82,12 @@ ros2 run nav2_map_server map_saver_cli -f ~/maps/hall --ros-args -p save_map_tim
 Puis nettoyer les petites taches laissées par les gens :
 
 ```bash
-python3 tools/nettoyer_carte.py ~/maps/hall.yaml ~/maps/hall_propre
+python3 tools/cartographie/nettoyer_carte.py ~/maps/hall.yaml ~/maps/hall_propre
 ```
 
 Sur notre première carte, ces taches rendaient 78 % de la carte infranchissable pour Nav2.
 
-![Carte brute et carte nettoyée](docs/hall_brute_et_nettoyee.png)
+![Carte brute et carte nettoyée](images/hall_brute_et_nettoyee.png)
 
 ## Les cartes (`maps/`)
 
@@ -74,7 +95,7 @@ Sur notre première carte, ces taches rendaient 78 % de la carte infranchissable
 |---|---|
 | `hall_propre` | **le hall entier, nettoyé : c'est celle qu'utilise la navigation** (07/12) |
 | `hall` | la même avant nettoyage |
-| `carte_fusion` | ancienne carte d'une salle (novembre) |
+| `anciennes/carte_fusion` | ancienne carte d'une salle (novembre) |
 
 ## Se localiser
 
@@ -86,14 +107,14 @@ Il affiche un score : 1 correspond à un accord parfait, au-dessus de 0,5 c'est 
 
 | Outil | Rôle |
 |---|---|
-| `localiser.py` | localisation automatique sur la carte |
-| `vue_nav.py [image.png]` | image de la carte + lidar en direct + robot, pour vérifier la localisation |
-| `nettoyer_carte.py src.yaml dst` | enlève les petites taches d'une carte |
-| `mesure_imu.py` | mesure l'inclinaison de l'IMU |
+| `localiser.py` | localisation automatique sur la carte (reste à la racine de `tools/` : le démarrage auto et le bouton Relocaliser de la branche `autonome` le cherchent là) |
+| `localisation/voir_carte_en_direct.py [image.png]` | image de la carte + lidar en direct + robot, pour vérifier la localisation |
+| `cartographie/nettoyer_carte.py src.yaml dst` | enlève les petites taches d'une carte |
+| `reglages/mesurer_inclinaison_imu.py` | mesure l'inclinaison de l'IMU |
 
 ## Anciens fichiers
 
-Le dossier `config/` contient la première version de la fusion et du SLAM (lancée depuis `~/fusion/` sur le Pi). Elle est remplacée par le paquet `robot_nav/` : IMU et lidar à leur vraie position, balayage recentré pour rf2o, position rf2o en mode différentiel. On l'a gardée pour l'historique.
+Le dossier `archives/fusion_novembre/` (ancien `config/`) contient la première version de la fusion et du SLAM (lancée depuis `~/fusion/` sur le Pi). Elle est remplacée par le paquet `robot_nav/` : IMU et lidar à leur vraie position, balayage recentré pour rf2o, position rf2o en mode différentiel. On l'a gardée pour l'historique.
 
 ## Limites
 

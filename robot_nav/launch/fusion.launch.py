@@ -24,7 +24,7 @@ def generate_launch_description():
             # IMU fixee au chassis le 04/12 soir, retournee (~173 deg, mesure de la gravite) :
             # cette rotation remet son axe "haut" a la verticale du robot.
             # A RE-MESURER si l'IMU est demontee ou bougee :
-            #   python3 ~/robot_ws/src/robot_nav/tools/mesure_imu.py   (robot immobile)
+            #   python3 ~/robot_ws/src/robot_nav/tools/reglages/mesurer_inclinaison_imu.py   (robot immobile)
             arguments=['--x', '0', '--y', '0', '--z', '0',
                        '--qx', '-0.7916', '--qy', '0.6082', '--qz', '0.0', '--qw', '0.0603',
                        '--frame-id', 'base_link', '--child-frame-id', 'imu_link'],

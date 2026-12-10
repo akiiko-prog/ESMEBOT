@@ -1,6 +1,6 @@
 """Mesure l'inclinaison de l'IMU (robot IMMOBILE, sur sol plat) a partir de la gravite
 et donne la rotation base_link -> imu_link a mettre dans launch/fusion.launch.py.
-    python3 mesure_imu.py
+    python3 ~/robot_ws/src/robot_nav/tools/reglages/mesurer_inclinaison_imu.py
 Seule l'inclinaison compte : le filtre n'utilise que la vitesse de rotation autour
 de la verticale, qui ne depend pas de l'orientation de l'IMU autour de cette verticale.
 """

@@ -1,5 +1,5 @@
 """Dessine la carte de Nav2 avec le lidar en direct (rouge) et le robot (bleu).
-    python3 ~/robot_ws/src/robot_nav/tools/vue_nav.py [/tmp/nav_view.png]
+    python3 ~/robot_ws/src/robot_nav/tools/localisation/voir_carte_en_direct.py [/tmp/nav_view.png]
 Si le rouge colle aux murs noirs, le robot est bien localise.
 """
 import math
