@@ -24,9 +24,12 @@ Toutes les adresses prennent `?k=<clé>` sauf STOP.
   `/api/relocaliser`. Erreur → code 409 et `{erreur: "texte"}`.
 
 ## Règles à garder
-- Sécurité d'abord : le bouton STOP reste rouge, énorme, en haut, toujours visible, déclenché
-  au `pointerdown` et sans clé. Les destinations restent grisées tant que le robot n'est pas
-  prêt (ON, localisation ok, pas en mode clavier).
+- Sécurité d'abord : le bouton STOP reste rouge, en haut, toujours visible. Il est énorme
+  (classe `.bouge`) dès que le robot roule, est au clavier, bouge les bras, ou que la
+  connexion est perdue ; il ne rétrécit (60 px de haut minimum ; ON, en dessous, grandit
+  alors) que si le robot est sûrement à l'arrêt. Il est déclenché au `pointerdown` et sans
+  clé. Les destinations restent grisées tant que le robot n'est pas prêt (ON, localisation
+  ok, pas en mode clavier).
 - Un seul fichier HTML autonome : pas de framework, pas de CDN, pas d'Internet (le téléphone
   est sur le Wi-Fi de l'école, le Pi n'a pas forcément Internet). Une image ou une police
   peut être un fichier à côté de la page : le faux robot sert tout le dossier, mais
@@ -48,15 +51,31 @@ lui-même ; ne pas pousser sur `main` sans son accord.
 ## Où on en est
 _Dernière mise à jour : 10 décembre 2026_
 
-**Fait pendant cette séance :**
-- Aperçu à côté du code : le faux robot recharge la page tout seul à chaque `Ctrl+S`.
-- Page aux couleurs ESME (fond bleu clair, bandeau bleu + liseré vert, destinations bleues,
-  bras en rose), police Kumbh Sans et logo ESME posés à côté de la page ; STOP inchangé.
-- `interface_web.py` envoie aussi la police et le logo (liste `FICHIERS`), testé sur PC
-  avec un faux ROS.
-- Lieux renommés (Accueil, FabLab, Parcours, Admissions) dans `maps/hall_lieux.yaml`,
-  ordre des boutons fixé par `ORDRE` (6 cases, 2 encore libres), bouton des bras plus clair.
+**Déjà fait (commit 738d030) :** couleurs ESME, police Kumbh Sans et logo (liste
+`FICHIERS`), lieux renommés (Accueil, FabLab, Parcours, Admissions) dans
+`maps/hall_lieux.yaml`, ordre des boutons par `ORDRE` (6 cases, 2 libres), aperçu qui se
+recharge à chaque `Ctrl+S`.
+
+**Fait pendant cette séance (pas encore commité) :**
+- STOP et ON dans un bloc `#commandes` : STOP grand (134 px, rouge vif + halo) quand le
+  robot bouge ou que la connexion est perdue, petit (60 px) à l'arrêt, ON grandit alors.
+  Hauteur totale constante (la page ne saute pas), animation « bloop » de 0,5 s.
+  La page démarre en `.bouge` (grand STOP) tant qu'on n'a pas de nouvelles du robot.
+- Bouton des bras : plus en rose, contour bleu ESME au repos, fond marine + texte vert
+  quand les bras bougent.
+- Bouton Relocaliser à 3 états : discret (contour orange), `.urgent` (orange vif, plus
+  grand) si la position est douteuse ou en échec, `.encours` (orange qui « respire »).
+- Règle de sécurité du STOP réécrite dans ce fichier ; ambitions ajoutées plus bas.
 
 **Prochaine étape :**
+- Vérifier les nouveaux boutons dans l'aperçu puis commiter (Ruben pousse lui-même).
 - Tester sur le vrai Pi : copier `hall_lieux.yaml` (nouveaux noms), vérifier que la police
   et le logo s'affichent sur un téléphone, puis enregistrer les 2 destinations manquantes.
+
+**Ambitions suivantes (plus tard) :**
+- Aujourd'hui, seul le hall est cartographié (lieux dans `maps/hall_lieux.yaml`).
+- Pi autonome sur batterie : plus de câble branché sur le secteur.
+- Capteurs à ultrasons pour voir les petits obstacles que le lidar rate (pieds de tables,
+  chaises…).
+- Cartographier tout le 2ᵉ étage, pas seulement le hall, pour que le robot aille plus loin
+  (nouvelle carte, nouveaux lieux, donc plus de boutons sur la page).

@@ -33,13 +33,34 @@
   button { font:inherit; border:0; border-radius:16px; cursor:pointer;
            transition:transform .06s, opacity .2s, background .2s; }
   button:active { transform:scale(.97); }
-  /* STOP : reste rouge et énorme (règle de sécurité) */
-  #stop { width:100%; height:120px; background:var(--rouge); color:#fff; font-size:38px;
-          font-weight:800; letter-spacing:3px; box-shadow:0 6px 0 #9B1515; margin-bottom:14px; }
-  #stop:active { box-shadow:0 2px 0 #9B1515; transform:translateY(4px); }
-  #on { width:100%; height:64px; background:var(--blanc); border:3px solid var(--vert-fonce);
-        color:var(--vert-fonce); font-size:24px; font-weight:750; margin-bottom:14px; }
-  #on.actif { background:var(--vert); border-color:var(--vert); color:var(--marine); }
+  /* STOP en haut, ON dessous, même largeur. Le bouton « activé » prend de la hauteur sur
+     l'autre (total constant : 190 px, la page ne saute pas).
+     Robot à l'arrêt : STOP 60 px (minimum) ; ON 120 px.
+     Robot en mouvement (classe .bouge) : STOP 134 px, rouge encore plus vif ; ON 46 px.
+     ACTIF garde toujours le vert ESME.
+     Tailles en « bloop » (la courbe dépasse un peu puis revient), couleurs en fondu
+     sur la même durée pour que tout bouge ensemble. */
+  #commandes { display:flex; flex-direction:column; gap:10px; margin-bottom:14px;
+               --bloop:cubic-bezier(.34,1.56,.64,1); --fondu:cubic-bezier(.4,0,.2,1); }
+  #stop, #on { width:100%;
+               transition:height .5s var(--bloop), font-size .5s var(--bloop),
+                 letter-spacing .5s var(--bloop), background-color .5s var(--fondu),
+                 border-color .5s var(--fondu), color .5s var(--fondu),
+                 box-shadow .5s var(--fondu), transform .06s; }
+  #stop { height:60px; background:#F21D2F; color:#fff; font-size:24px; font-weight:800;
+          letter-spacing:2px; box-shadow:0 4px 0 #A80F1C; }
+  #stop:active { box-shadow:0 1px 0 #A80F1C; transform:translateY(3px); }
+  #on { height:120px; background:var(--blanc); border:3px solid var(--vert-fonce);
+        color:var(--vert-fonce); font-size:34px; font-weight:750; }
+  #on.actif { background:var(--vert); border-color:var(--vert); color:var(--marine);
+              box-shadow:0 4px 0 var(--vert-fonce); }
+  #commandes.bouge #stop { height:134px; background:#FF1A2B; font-size:44px;
+          letter-spacing:4px; box-shadow:0 6px 0 #A80F1C, 0 0 22px rgba(255,26,43,.45); }
+  #commandes.bouge #stop:active { box-shadow:0 2px 0 #A80F1C; transform:translateY(4px); }
+  #commandes.bouge #on { height:46px; font-size:18px; background:var(--ciel);
+          border-color:var(--ligne); color:var(--gris); }
+  #commandes.bouge #on.actif { background:var(--vert); border-color:var(--vert); color:var(--marine);
+          box-shadow:0 3px 0 var(--vert-fonce); }
   #etat { background:var(--blanc); border-radius:16px; padding:14px 16px; margin-bottom:18px;
           min-height:76px; border-left:6px solid var(--ligne);
           box-shadow:0 2px 8px rgba(10,27,60,.08); }
@@ -66,16 +87,30 @@
              pointer-events:none; box-shadow:0 4px 14px rgba(10,27,60,.3); }
   #message.vu { opacity:1; }
   .vide { color:var(--gris); grid-column:1 / -1; text-align:center; padding:20px; }
-  /* bouton bras : l'action en gros, l'état actuel en petit dessous */
+  /* bouton bras : l'action en gros, l'état actuel en petit dessous. Pas d'animation :
+     au repos contour bleu ESME, bras en mouvement fond bleu marine + texte vert ESME. */
   #bras { width:100%; height:72px; margin-top:18px; background:var(--blanc); font-size:20px;
-          font-weight:700; border:2px solid var(--rose); color:#C2367A;
+          font-weight:700; border:3px solid var(--bleu); color:var(--bleu);
+          box-shadow:0 4px 0 var(--ligne);
           display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
   #bras small { font-size:14px; font-weight:500; opacity:.85; }
-  #bras.on { background:var(--rose); color:#fff; }
+  #bras.on { background:var(--marine); border-color:var(--marine); color:var(--vert);
+             box-shadow:0 4px 0 #000A1F; }
   #bras:disabled { opacity:.4; }
-  #reloc { width:100%; height:56px; margin-top:26px; background:var(--blanc); font-size:18px;
-           font-weight:600; border:2px solid var(--orange); color:#B5650A; }
+  /* Relocaliser : 3 états, mêmes animations que STOP/ON (taille en « bloop », couleurs en fondu).
+     Normal : discret, contour orange. .urgent (robot perdu / position douteuse) : orange vif,
+     plus grand, halo. .encours (localisation lancée) : orange vif qui « respire ». */
+  #reloc { --orange-vif:#FF7A00; width:100%; height:56px; margin-top:26px; background:var(--blanc);
+           font-size:18px; font-weight:700; border:3px solid var(--orange-vif); color:#C25500;
+           box-shadow:0 4px 0 #FFD2A8;
+           transition:height .5s cubic-bezier(.34,1.56,.64,1), font-size .5s cubic-bezier(.34,1.56,.64,1),
+             background-color .5s cubic-bezier(.4,0,.2,1), color .5s cubic-bezier(.4,0,.2,1),
+             box-shadow .5s cubic-bezier(.4,0,.2,1), transform .06s; }
   #reloc:disabled { opacity:.5; }
+  #reloc.urgent, #reloc.encours { height:76px; font-size:22px; background:var(--orange-vif);
+           color:var(--marine); box-shadow:0 5px 0 #B34F00, 0 0 20px rgba(255,122,0,.45); }
+  #reloc.encours, #reloc.encours:disabled { opacity:1; animation:respire 1.4s ease-in-out infinite; }
+  @keyframes respire { 50% { transform:scale(.97); box-shadow:0 5px 0 #B34F00, 0 0 34px rgba(255,122,0,.7); } }
   .aide { color:var(--gris); font-size:13px; text-align:center; margin:8px 0 0; }
 </style>
 </head>
@@ -87,8 +122,10 @@
 </div></header>
 <main>
 
-  <button id="stop">STOP</button>
-  <button id="on">ON</button>
+  <div id="commandes" class="bouge">
+    <button id="stop">STOP</button>
+    <button id="on">ON</button>
+  </div>
 
   <div id="etat"><div class="titre" id="titre">...</div><div class="detail" id="detail"></div>
     <div class="barre" id="barre" hidden><div id="barre_in"></div></div></div>
@@ -187,6 +224,9 @@ function afficher(e) {
   const n = e.nav, enRoute = n.statut === 'en route';
   $('on').classList.toggle('actif', e.actif);
   $('on').textContent = e.actif ? 'ACTIF' : 'ON';
+  // le robot bouge (ou peut bouger) : on agrandit STOP
+  const bouge = enRoute || e.source === 'clavier' || !!e.bras;
+  $('commandes').classList.toggle('bouge', bouge);
   let titre, detail = '', classe = '';
   const loc = e.loc;
   if (!e.base) { titre = 'Robot injoignable'; detail = 'Démarrage en cours, ou programme moteurs arrêté.'; classe = 'erreur'; }
@@ -208,6 +248,8 @@ function afficher(e) {
   $('bras').disabled = !e.base;
   $('reloc').disabled = !e.base || (loc && loc.statut === 'en cours');
   $('reloc').textContent = (loc && loc.statut === 'en cours') ? 'Localisation...' : 'Relocaliser';
+  $('reloc').classList.toggle('encours', !!loc && loc.statut === 'en cours');
+  $('reloc').classList.toggle('urgent', !!e.base && !!loc && (loc.statut === 'echec' || loc.statut === 'douteuse'));
   $('etat').className = classe;
   // barre de progression
   if (enRoute && n.reste != null) {
@@ -227,7 +269,10 @@ async function rafraichir() {
     afficher(await r.json());
     echecs = 0; $('point').className = 'point ok'; $('lien').textContent = 'connecté';
   } catch (e) {
-    if (++echecs >= 2) { $('point').className = 'point ko'; $('lien').textContent = 'connexion perdue'; }
+    if (++echecs >= 2) {
+      $('point').className = 'point ko'; $('lien').textContent = 'connexion perdue';
+      $('commandes').classList.add('bouge');  // on ne sait plus ce que fait le robot : grand STOP
+    }
   }
 }
 setInterval(rafraichir, 700);
