@@ -12,6 +12,33 @@ Elle s'appuie sur les deux autres lots :
 
 Sur le Pi, les trois branches réunies donnent `~/robot_ws/src/robot_base` et `~/robot_ws/src/robot_nav`.
 
+## Plan du dépôt
+
+```
+maps/hall_lieux.yaml          les salles enregistrées sur la carte du hall
+robot_nav/                    le paquet ROS 2 (noms imposés par ROS : ne pas renommer)
+├── config/nav2_params.yaml   réglages de Nav2 (générés, voir plus bas)
+├── launch/navigation.launch.py
+└── tools/
+    ├── site_telephone/       la page du QR code
+    │   ├── page.html         la page (HTML + CSS + JS)
+    │   ├── serveur.py        le serveur sur le Pi, qui pilote le robot
+    │   ├── fabriquer_qr_code.py
+    │   ├── logo_esme.png, KumbhSans.woff2
+    │   └── apercu_pc/        faux robot pour tester la page sur un PC
+    ├── navigation/
+    │   ├── lieux.py          enregistrer les salles et y aller
+    │   ├── aller_a_un_point.py
+    │   ├── demo_parcours.py
+    │   └── generer_reglages_nav2.py
+    └── demarrage/
+        ├── demarrer_robot.sh lancé au branchement du Pi
+        └── robot.service     le service systemd qui lance le script
+```
+
+Sur le Pi, les outils des autres branches (`localiser.py`, `nettoyer_carte.py`… du lot
+`reperer`) restent directement dans `robot_nav/tools/`.
+
 ## Ce que ça donne
 
 1. On branche le robot dans le hall.
@@ -29,7 +56,7 @@ Trajets mesurés dans le hall :
 
 Aucun de ces trajets n'a eu besoin d'une manœuvre de secours. Le robot arrive à environ 20 cm du point enregistré.
 
-## L'interface téléphone (`tools/interface_web.py` + `.html`)
+## L'interface téléphone (`tools/site_telephone/`)
 
 C'est un petit serveur web en Python sur le Pi (port 8080) : il n'y a rien à installer sur les téléphones.
 
@@ -47,9 +74,9 @@ Quelques règles qu'on a ajoutées après les essais :
 - **Une clé secrète est dans le lien du QR code** (fichier `~/.robot_web_cle` sur le Pi). Sans elle, on ne peut qu'appuyer sur STOP. Le Wi-Fi de l'école est partagé par tout le monde, et STOP doit rester accessible à tous.
 - STOP passe par le Wi-Fi : **ce n'est pas un arrêt d'urgence.** Il faut garder un vrai bouton qui coupe les moteurs.
 
-`tools/qr_code.py` fabrique l'image du QR code à imprimer. Il faut la refaire si l'adresse IP du Pi change.
+`tools/site_telephone/fabriquer_qr_code.py` fabrique l'image du QR code à imprimer. Il faut la refaire si l'adresse IP du Pi change.
 
-## Les lieux (`tools/lieux.py`, `maps/hall_lieux.yaml`)
+## Les lieux (`tools/navigation/lieux.py`, `maps/hall_lieux.yaml`)
 
 ```bash
 python3 lieux.py ajouter salle_101   # enregistre la position actuelle du robot
@@ -61,13 +88,13 @@ Pour ajouter une salle : amener le robot au clavier devant la porte, **tourné c
 
 Le robot (84,5 cm de large) ne passe probablement pas les portes : il guide donc jusqu'à la porte.
 
-Lieux actuels : `Accueil`, `FabLab`, `Parcours`, `Admissions` (dans cet ordre sur la page : voir `ORDRE` dans `interface_web.html`). Ils ne valent que pour la carte `hall_propre`.
+Lieux actuels : `Accueil`, `FabLab`, `Parcours`, `Admissions` (dans cet ordre sur la page : voir `ORDRE` dans `site_telephone/page.html`). Ils ne valent que pour la carte `hall_propre`.
 
 ## La navigation (`launch/navigation.launch.py`, `config/nav2_params.yaml`)
 
 Le lancement démarre la fusion (lot `reperer`), Nav2 avec AMCL sur la carte, `base_node` (lot `Deplacer`) et Foxglove.
 
-Les paramètres Nav2 sont **générés** par `tools/gen_nav2_params.py` à partir des réglages par défaut de Nav2 : il faut modifier le script, pas le YAML.
+Les paramètres Nav2 sont **générés** par `tools/navigation/generer_reglages_nav2.py` à partir des réglages par défaut de Nav2 : il faut modifier le script, pas le YAML.
 
 Ce qui a été adapté au robot :
 - **gabarit** : 94 × 86 cm (bras compris) ;
@@ -77,7 +104,7 @@ Ce qui a été adapté au robot :
 - **obstacles** : couche 2D alimentée par le lidar, plus un moniteur de collision qui freine si le gabarit va toucher quelque chose dans les 1,2 s ;
 - **rotations** : accélération de 3 rad/s². Avec la valeur par défaut, Nav2 démarrait ses rotations trop doucement pour décoller les roues, et le robot tournait par à-coups.
 
-## Démarrage automatique (`tools/demarrage.sh`, `tools/robot.service`)
+## Démarrage automatique (`tools/demarrage/`)
 
 Un service systemd **utilisateur** lance, à chaque branchement du Pi :
 1. Nav2 sur `hall_propre` ;
@@ -89,7 +116,7 @@ Si Nav2 ou l'interface plante, tout est relancé.
 Installation (une fois) :
 
 ```bash
-cp tools/robot.service ~/.config/systemd/user/
+cp tools/demarrage/robot.service ~/.config/systemd/user/
 systemctl --user daemon-reload && systemctl --user enable --now robot
 sudo loginctl enable-linger ruben   # pour qu'il démarre sans session ouverte
 ```
@@ -108,8 +135,8 @@ Si on lance Nav2 à la main sans arrêter le service, les nœuds tournent en dou
 
 | Outil | Rôle |
 |---|---|
-| `but.py devant 1.5` / `but.py x y [cap]` | envoie un but à Nav2 |
-| `demo_parcours.py verifier` puis `go` | parcours de démo d'environ 5 m avec des virages doux, vérifié sur la carte avant d'être lancé |
+| `navigation/aller_a_un_point.py devant 1.5` / `aller_a_un_point.py x y [cap]` | envoie un but à Nav2 |
+| `navigation/demo_parcours.py verifier` puis `go` | parcours de démo d'environ 5 m avec des virages doux, vérifié sur la carte avant d'être lancé |
 
 ## Limites et suite
 

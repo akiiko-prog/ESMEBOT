@@ -7,13 +7,16 @@ Raspberry Pi 5). Ce dépôt, branche `autonome`, contient la navigation et le si
 Ruben débute : explique simplement, en français, et montre le résultat dans l'aperçu.
 
 ## Fichiers du site
-- `robot_nav/tools/interface_web.html` : LA page (HTML + CSS + JS dans un seul fichier).
-- `robot_nav/tools/interface_web.py` : serveur sur le Pi (Python stdlib + rclpy). Ne pas le
+Tout est dans `robot_nav/tools/site_telephone/` (plan complet du dépôt : README.md).
+- `page.html` : LA page (HTML + CSS + JS dans un seul fichier).
+- `serveur.py` : serveur sur le Pi (Python stdlib + rclpy). Ne pas le
   modifier sans raison : il pilote le vrai robot.
-- `robot_nav/tools/apercu/faux_robot.py` : faux serveur pour le PC, mêmes adresses, robot
+- `apercu_pc/faux_robot.py` : faux serveur pour le PC, mêmes adresses, robot
   simulé. Si on ajoute une adresse d'API dans le .py, l'ajouter aussi ici.
-- Aperçu : `python robot_nav/tools/apercu/faux_robot.py` puis http://localhost:8080/?k=test
-  (voir `robot_nav/tools/apercu/LISEZMOI.md`).
+- Aperçu : `Ctrl+Maj+B`, ou `python robot_nav/tools/site_telephone/apercu_pc/faux_robot.py`,
+  puis http://localhost:8080/?k=test (voir `apercu_pc/LISEZMOI.md`).
+- Sur le Pi, `serveur.py` importe `../navigation/lieux.py` et lance `../localiser.py`
+  (branche `reperer`, posé directement dans `tools/` quand les branches sont réunies).
 
 ## API (identique sur le Pi et le faux robot)
 Toutes les adresses prennent `?k=<clé>` sauf STOP.
@@ -33,7 +36,7 @@ Toutes les adresses prennent `?k=<clé>` sauf STOP.
 - Un seul fichier HTML autonome : pas de framework, pas de CDN, pas d'Internet (le téléphone
   est sur le Wi-Fi de l'école, le Pi n'a pas forcément Internet). Une image ou une police
   peut être un fichier à côté de la page : le faux robot sert tout le dossier, mais
-  interface_web.py n'envoie que les fichiers listés dans `FICHIERS` (aujourd'hui
+  serveur.py n'envoie que les fichiers listés dans `FICHIERS` (aujourd'hui
   KumbhSans.woff2 et logo_esme.png) : y ajouter tout nouveau fichier. Sinon, data: URL.
 - Mobile d'abord (écran ~390 px), gros boutons, lisible par des familles.
 - Ne jamais écrire la vraie clé du QR code, l'IP ou l'adresse MAC du Pi dans le dépôt
@@ -66,8 +69,16 @@ recharge à chaque `Ctrl+S`.
 - Bouton Relocaliser à 3 états : discret (contour orange), `.urgent` (orange vif, plus
   grand) si la position est douteuse ou en échec, `.encours` (orange qui « respire »).
 - Règle de sécurité du STOP réécrite dans ce fichier ; ambitions ajoutées plus bas.
+- Dépôt rangé par rôle : `tools/site_telephone/`, `tools/navigation/`, `tools/demarrage/`,
+  fichiers renommés (interface_web → page.html / serveur.py, but.py → aller_a_un_point.py,
+  qr_code.py → fabriquer_qr_code.py, gen_nav2_params.py → generer_reglages_nav2.py,
+  demarrage.sh → demarrer_robot.sh). Plan dans README.md.
 
 **Prochaine étape :**
+- Mettre à jour le Pi après le rangement : `git pull`, puis recopier
+  `tools/demarrage/robot.service` dans `~/.config/systemd/user/`, `systemctl --user
+  daemon-reload`, `systemctl --user restart robot`. Sinon le démarrage auto cherche
+  l'ancien `tools/demarrage.sh` ; supprimer les vieux fichiers restés dans `tools/`.
 - Vérifier les nouveaux boutons dans l'aperçu (STOP grand/petit, bras, Relocaliser).
 - Tester sur le vrai Pi : copier `hall_lieux.yaml` (nouveaux noms), vérifier que la police
   et le logo s'affichent sur un téléphone, puis enregistrer les 2 destinations manquantes.

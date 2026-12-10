@@ -2,8 +2,8 @@
 
     python faux_robot.py            puis ouvrir  http://localhost:8080/?k=test
 
-Il sert la vraie page ../interface_web.html et repond aux memes adresses que
-interface_web.py (/api/etat, /api/stop, /api/on, /api/aller, /api/bras,
+Il sert la vraie page ../page.html et repond aux memes adresses que
+../serveur.py (/api/etat, /api/stop, /api/on, /api/aller, /api/bras,
 /api/relocaliser), avec un robot simule : il "roule" vers la salle choisie a
 0,5 m/s, la localisation dure 4 s, etc. Rien n'est envoye a un vrai robot.
 
@@ -27,7 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-PAGE = os.path.join(ICI, '..', 'interface_web.html')
+PAGE = os.path.join(ICI, '..', 'page.html')
 
 # Rechargement automatique (apercu seulement, jamais sur le Pi) : ce petit script est
 # ajoute a la page envoyee ; il demande toutes les 0,5 s si un fichier a change.
@@ -160,7 +160,7 @@ class H(BaseHTTPRequestHandler):
             # la page n'envoie pas "panne" : on le lit dans l'adresse de la page (Referer)
             ref = parse_qs(urlparse(self.headers.get('Referer', '')).query)
             return self.envoyer(200, robot.etat(ref.get('panne', [''])[0]))
-        # fichiers a cote de la page (images, logo...) : /logo.svg -> tools/logo.svg
+        # fichiers a cote de la page (images, logo...) : /logo.svg -> site_telephone/logo.svg
         chemin = os.path.normpath(os.path.join(ICI, '..', u.path.lstrip('/')))
         if chemin.startswith(os.path.normpath(os.path.join(ICI, '..'))) and os.path.isfile(chemin):
             ext = os.path.splitext(chemin)[1].lower()

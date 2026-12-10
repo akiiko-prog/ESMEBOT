@@ -1,7 +1,8 @@
 """Interface web du robot guide (telephone ou PC, sur le Wi-Fi IONIS).
-    python3 interface_web.py [--port 8080] [--carte hall]
+    python3 serveur.py [--port 8080] [--carte hall]
 Affiche au demarrage l'adresse a ouvrir (avec la cle). Boutons : STOP, ON, un bouton par
-lieu enregistre avec lieux.py. Le mode MANUEL reste au clavier (teleop) et a la priorite.
+lieu enregistre avec navigation/lieux.py.
+Le mode MANUEL reste au clavier (teleop) et a la priorite.
 
 Securite : toute commande demande la cle secrete (~/.robot_web_cle), contenue dans le lien
 du QR code. STOP ici est un arret LOGICIEL par Wi-Fi : il ne remplace pas un vrai bouton
@@ -29,13 +30,14 @@ from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from std_msgs.msg import Bool, String
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import lieux  # noqa: E402  (meme dossier : charger(), fichier())
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ICI, '..', 'navigation'))
+import lieux  # noqa: E402  (dossier navigation/ : charger(), fichier())
 
 CLE_FICHIER = os.path.expanduser('~/.robot_web_cle')
-PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'interface_web.html')
+PAGE = os.path.join(ICI, 'page.html')
 # Fichiers poses a cote de la page (police, logo) : seuls ceux-ci sont envoyes, sans cle
-# (rien de secret dedans). Pour en ajouter un, l'ajouter ici ET dans apercu/faux_robot.py.
+# (rien de secret dedans). Pour en ajouter un, l'ajouter ici ET dans apercu_pc/faux_robot.py.
 FICHIERS = {'/KumbhSans.woff2': 'font/woff2', '/logo_esme.png': 'image/png'}
 
 
@@ -230,8 +232,9 @@ class Robot(Node):
         self.get_logger().info(f"{self.nav['dest']} : {self.nav['statut']}")
 
 
-LOC_LOG = '/tmp/localisation.log'  # ecrit par demarrage.sh et par le bouton Relocaliser
-LOCALISER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'localiser.py')
+LOC_LOG = '/tmp/localisation.log'  # ecrit par demarrer_robot.sh et par le bouton Relocaliser
+# localiser.py vient de la branche reperer : sur le Pi il est directement dans tools/
+LOCALISER = os.path.join(ICI, '..', 'localiser.py')
 
 
 def etat_localisation():

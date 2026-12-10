@@ -3,11 +3,11 @@
 #                systemctl --user enable robot
 # Demarrage au branchement sans session ouverte : sudo loginctl enable-linger ruben (une fois)
 [Unit]
-Description=Robot guide : Nav2 + interface web + localisation (tools/demarrage.sh)
+Description=Robot guide : Nav2 + interface web + localisation (tools/demarrage/demarrer_robot.sh)
 
 [Service]
 Type=simple
-ExecStart=/bin/bash /home/ruben/robot_ws/src/robot_nav/tools/demarrage.sh
+ExecStart=/bin/bash /home/ruben/robot_ws/src/robot_nav/tools/demarrage/demarrer_robot.sh
 Restart=on-failure
 RestartSec=5
 KillMode=control-group

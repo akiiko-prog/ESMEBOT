@@ -17,7 +17,7 @@ OUTILS=/home/ruben/robot_ws/src/robot_nav/tools
 
 # "en cours" des le debut : l'interface refuse les destinations tant que ce n'est pas fini
 echo "Localisation..." > /tmp/localisation.log
-python3 -u "$OUTILS/interface_web.py" > /tmp/interface_web.log 2>&1 &
+python3 -u "$OUTILS/site_telephone/serveur.py" > /tmp/interface_web.log 2>&1 &
 WEB=$!
 NAV=
 trap 'kill -TERM $NAV $WEB 2>/dev/null; wait; exit 0' TERM INT

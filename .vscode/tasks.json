@@ -7,7 +7,7 @@
       "type": "shell",
       "command": "python",
       "args": ["faux_robot.py"],
-      "options": { "cwd": "${workspaceFolder}/robot_nav/tools/apercu" },
+      "options": { "cwd": "${workspaceFolder}/robot_nav/tools/site_telephone/apercu_pc" },
       "isBackground": true,
       "problemMatcher": [],
       "group": { "kind": "build", "isDefault": true },

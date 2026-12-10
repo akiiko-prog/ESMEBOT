@@ -1,13 +1,13 @@
 """Genere config/nav2_params.yaml a partir des parametres par defaut de Nav2 (Jazzy),
 adaptes au robot guide. A relancer si on change la taille ou les vitesses :
-    python3 tools/gen_nav2_params.py
+    python3 tools/navigation/generer_reglages_nav2.py
 """
 import os
 
 import yaml
 
 SRC = '/opt/ros/jazzy/share/nav2_bringup/params/nav2_params.yaml'
-DST = os.path.join(os.path.dirname(__file__), '..', 'config', 'nav2_params.yaml')
+DST = os.path.join(os.path.dirname(__file__), '..', '..', 'config', 'nav2_params.yaml')
 
 # Gabarit : 91,5 x 84,5 cm (bras compris) + ~1 cm de marge, centre = milieu de l'essieu
 FOOTPRINT = '[[0.47, 0.43], [0.47, -0.43], [-0.47, -0.43], [-0.47, 0.43]]'
@@ -116,7 +116,7 @@ bs = params('behavior_server')
 bs.update({'max_rotational_vel': 0.6, 'min_rotational_vel': 0.2, 'rotational_acc_lim': 1.5})
 
 with open(DST, 'w') as f:
-    f.write('# GENERE par tools/gen_nav2_params.py a partir des parametres Nav2 par defaut.\n'
+    f.write('# GENERE par tools/navigation/generer_reglages_nav2.py a partir des parametres Nav2 par defaut.\n'
             '# Modifier le script plutot que ce fichier.\n')
     yaml.safe_dump(d, f, sort_keys=False, default_flow_style=None)
 print('ecrit :', os.path.abspath(DST))

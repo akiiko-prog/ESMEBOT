@@ -1,4 +1,4 @@
-# GENERE par tools/gen_nav2_params.py a partir des parametres Nav2 par defaut.
+# GENERE par tools/navigation/generer_reglages_nav2.py a partir des parametres Nav2 par defaut.
 # Modifier le script plutot que ce fichier.
 amcl:
   ros__parameters:

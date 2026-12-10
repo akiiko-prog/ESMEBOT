@@ -1,6 +1,6 @@
 """Envoie un but a Nav2 et suit le trajet. Ctrl-C annule le trajet.
-    python3 but.py devant 1.5        -> 1,5 m droit devant le robot
-    python3 but.py 2.0 -1.0 [90]     -> point (x, y) de la carte, cap final en degres (optionnel)
+    python3 aller_a_un_point.py devant 1.5        -> 1,5 m droit devant le robot
+    python3 aller_a_un_point.py 2.0 -1.0 [90]     -> point (x, y) de la carte, cap final en degres (optionnel)
 Le robot ne bouge que si le terminal clavier est en mode AUTO (touche a).
 """
 import math

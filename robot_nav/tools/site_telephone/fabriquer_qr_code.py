@@ -1,5 +1,5 @@
 """Fabrique l'image du QR code de l'interface web, a imprimer et coller sur le robot.
-    python3 qr_code.py [sortie.png] [--ip <IP du Pi>] [--port 8080]
+    python3 fabriquer_qr_code.py [sortie.png] [--ip <IP du Pi>] [--port 8080]
 Le lien contient la cle secrete (~/.robot_web_cle) : ne pas diffuser l'image hors de l'equipe.
 A refaire seulement si l'adresse IP du Pi change (ou si on change la cle).
 Necessite : sudo apt install python3-qrcode
@@ -11,7 +11,7 @@ import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from interface_web import cle_secrete, ip_locale  # noqa: E402
+from serveur import cle_secrete, ip_locale  # noqa: E402
 
 
 def police(taille):
