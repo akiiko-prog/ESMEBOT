@@ -1,6 +1,6 @@
-# CLAUDE.md — Robot ESME (branche `reperer`)
+# CLAUDE.md — Robot ESME (tout le projet)
 
-Instructions pour Claude Code sur ce dépôt. La première partie vaut pour **tout le robot** ; « Ce lot » et « Où on en est » sont propres à `reperer`.
+Instructions pour Claude Code sur ce dépôt. **On travaille sur tout le projet** (toutes les branches : `Deplacer`, `reperer`, `autonome`, `presenter`), pas seulement sur `reperer`. Ce fichier vit sur `reperer` mais vaut pour tout le robot ; seule la section « Ce lot » est propre à `reperer`. « Où on en est » résume l'avancement de **tout le projet**.
 
 Description complète du robot (matériel, alimentation, nœuds ROS, choix techniques) : importée ci-dessous.
 @docs/architecture.md
@@ -85,7 +85,8 @@ Aussi : arrêt d'urgence physique coupant le 24 V, IP réservée pour le Pi (sin
 - Ouvrir le port série redémarre l'ESP32 (~0,5 s, normal). Scripts ROS avec leur propre boucle : gérer SIGTERM.
 
 ## Règles Git
-- Travailler sur la branche du lot concerné, jamais sur `main` (sauf skills, avec un accord explicite demandé **à chaque fois**).
+- Chaque fichier se modifie et se commite sur **la branche de son lot** (tableau « Le dépôt »), jamais sur `main` (sauf skills, avec un accord explicite demandé **à chaque fois**).
+- Les branches n'ont pas d'historique commun : pour modifier une autre branche, utiliser un **dossier par branche** (`git worktree add ../ESMEBOT-autonome autonome`, une fois), plutôt que `git switch` avec des changements en cours. `git worktree list` montre les dossiers.
 - Jamais de `git push --force`, `git reset --hard` ni suppression de branche sans accord explicite.
 - Expliquer chaque commande Git en une phrase. Ruben pousse lui-même.
 - **Dépôt public** : jamais d'IP, de MAC, de mot de passe, de clé de la page web, de QR code, ni de `build/ install/ log/`.
