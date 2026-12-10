@@ -8,6 +8,21 @@ Les autres morceaux sont sur les autres branches :
 
 Pour avoir le robot complet sur le Pi, il faut les fichiers des trois branches dans `~/robot_ws/src/`.
 
+## Plan du dépôt
+
+```
+firmware_esp32/               le programme de l'ESP32 (projet PlatformIO)
+└── src/main.cpp
+robot_base/                   le paquet ROS 2 qui pilote les moteurs (nom imposé par ROS : ne pas renommer)
+└── robot_base/               base_node.py, teleop_clavier.py, scan_normalizer.py
+robot_nav/tools/moteurs/      outils de réglage des roues
+├── mesurer_seuil_roues.py
+└── tester_ligne_droite.py
+installation_pi/              à copier dans ~/ sur le Pi
+├── robot_env.sh              l'environnement ROS (ne pas renommer : le démarrage auto le charge)
+└── wifi_ionis.sh             connexion au Wi-Fi de l'école
+```
+
 ## Le matériel
 
 - 2 moteurs de fauteuil roulant 24 V, **sans encodeurs**, roues de 33 cm écartées de 55 cm ;
@@ -28,9 +43,9 @@ Pour avoir le robot complet sur le Pi, il faut les fichiers des trois branches d
 - B+/B− des BTS7960 sur le 24 V, avec un fusible de 15–20 A et un arrêt d'urgence.
 - Les servos sont alimentés en 5 V par le convertisseur, jamais par l'ESP32, avec un condensateur de 1000–2200 µF près des servos.
 
-## Le firmware (`esp32_base/`)
+## Le firmware (`firmware_esp32/`)
 
-Projet PlatformIO. Pour compiler et flasher depuis le Pi :
+Projet PlatformIO. Sur le Pi, le dossier est copié dans `~/esp32_base` (son ancien nom). Pour compiler et flasher depuis le Pi :
 
 ```bash
 cd ~/esp32_base && ~/pio-venv/bin/pio run -t upload
@@ -102,12 +117,12 @@ Touches :
 - `b` : bras ;
 - `x` : quitter.
 
-## Outils de réglage (`robot_nav/tools/`)
+## Outils de réglage (`robot_nav/tools/moteurs/`)
 
-- `seuil_roues.py gauche|droite` mesure la puissance à partir de laquelle une roue démarre (à lancer avec `closed_loop false`).
-- `test_droit.py` roule 8 s tout droit à 0,15 m/s et mesure la dérive.
+- `mesurer_seuil_roues.py gauche|droite` mesure la puissance à partir de laquelle une roue démarre (à lancer avec `closed_loop false`).
+- `tester_ligne_droite.py` roule 8 s tout droit à 0,15 m/s et mesure la dérive.
 
-## Mise en route du Pi (`pi/`)
+## Mise en route du Pi (`installation_pi/`)
 
 - `robot_env.sh`, à copier dans `~/` : charge tout l'environnement ROS (`source ~/robot_env.sh`). Il limite aussi la découverte ROS au Pi, pour ne pas polluer le Wi-Fi de l'école.
 - `wifi_ionis.sh` : connecte le Pi au Wi-Fi IONIS (WPA2-Entreprise). Le script demande l'identifiant et le mot de passe, et ne stocke que le hash du mot de passe, lisible seulement par root.

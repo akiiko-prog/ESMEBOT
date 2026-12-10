@@ -2,7 +2,7 @@
 Une seule roue est commandee (l'autre a 0) : le robot pivote sur la roue arretee.
 La puissance monte par paliers ; des que l'IMU voit le robot tourner, on s'arrete.
 Passe par le pilote (base_node) : la touche ESPACE du clavier reste prioritaire.
-    python3 seuil_roues.py gauche|droite [balance=0.11]
+    python3 mesurer_seuil_roues.py gauche|droite [balance=0.11]
 """
 import math
 import sys

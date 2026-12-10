@@ -61,7 +61,7 @@ class BaseNode(Node):
             # Consignes bridees (m/s, rad/s), quelle que soit la source
             'max_linear': p('max_linear', 0.8).value,
             'max_angular': p('max_angular', 1.2).value,
-            # PWM ou chaque roue commence a tourner (tools/seuil_roues.py, 04/12 soir :
+            # PWM ou chaque roue commence a tourner (tools/moteurs/mesurer_seuil_roues.py, 04/12 soir :
             # gauche ~240 a l'arret mais moins une fois lancee, droite <= 150)
             'deadband_left_permille': p('deadband_left_permille', 200).value,
             'deadband_right_permille': p('deadband_right_permille', 125).value,

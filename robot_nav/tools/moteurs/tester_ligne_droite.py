@@ -1,5 +1,5 @@
 """Test d'equilibrage : 0,15 m/s tout droit pendant 8 s, mesure de la rotation parasite.
-    python3 test_droit.py <balance_actuelle>
+    python3 tester_ligne_droite.py <balance_actuelle>
 """
 import math
 import sys
