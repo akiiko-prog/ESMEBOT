@@ -28,7 +28,8 @@ installation_pi/              à copier dans ~/ sur le Pi
 - 2 moteurs de fauteuil roulant 24 V, **sans encodeurs**, roues de 33 cm écartées de 55 cm ;
 - 2 variateurs BTS7960 ;
 - un ESP32 (DevKit, puce USB CH340), branché en USB sur le Pi ;
-- 2 servos pour les bras.
+- 2 servos pour les bras ;
+- 3 capteurs à ultrasons HC-SR04 à l'avant (gauche, centre, droite), pour les obstacles que le lidar ne voit pas.
 
 ### Câblage ESP32
 
@@ -42,6 +43,21 @@ installation_pi/              à copier dans ~/ sur le Pi
 - VCC des BTS7960 sur le 3V3 de l'ESP32, toutes les masses reliées.
 - B+/B− des BTS7960 sur le 24 V, avec un fusible de 15–20 A et un arrêt d'urgence.
 - Les servos sont alimentés en 5 V par le convertisseur, jamais par l'ESP32, avec un condensateur de 1000–2200 µF près des servos.
+
+### Câblage des ultrasons HC-SR04
+
+| HC-SR04 | Gauche | Centre | Droite |
+|---|---|---|---|
+| Trig | D21 | D22 | D23 |
+| Echo (par le pont diviseur) | D34 | D35 | D36 (VP) |
+| VCC | 5 V | 5 V | 5 V |
+| GND | GND | GND | GND |
+
+- **Echo sort du 5 V et l'ESP32 n'accepte que 3,3 V** : pont diviseur obligatoire sur chaque Echo. Echo → résistance 1 kΩ → broche de l'ESP32, et broche de l'ESP32 → résistance 2 kΩ → GND (5 V × 2/3 = 3,3 V).
+- Trig se branche en direct : le HC-SR04 comprend le 3,3 V de l'ESP32.
+- 5 V : la broche VIN/5V de l'ESP32 (le 5 V de l'USB du Pi) suffit, les 3 capteurs consomment environ 45 mA. Pas le 5 V des servos, trop parasité.
+- Les fils des capteurs passent loin des câbles des moteurs. Un condensateur de 100 nF entre VCC et GND au dos de chaque capteur évite les fausses mesures.
+- Position : gauche et droite vers 25 cm de haut, tournés de 30° vers l'extérieur ; centre vers 65 cm pour voir le bord des tables. Capteurs bien horizontaux, sinon ils voient le sol. Les positions sont à reporter dans `navigation.launch.py` (branche `autonome`).
 
 ## Le firmware (`firmware_esp32/`)
 
@@ -59,9 +75,14 @@ Le Pi lui parle en série (115200 bauds), une commande par ligne :
 | `X` | arrêt immédiat |
 | `B 0` / `B 1` | balancement des bras arrêté / en marche |
 | `S <i> <deg>` | angle d'un servo |
+| `U 0` / `U 1` | filet de sécurité des ultrasons coupé / actif (actif au démarrage) |
 | `P` | ping |
 
+L'ESP32 envoie aussi, environ 11 fois par seconde, `U <g> <c> <d>` : les distances des trois ultrasons en mm (0 = rien vu). Il les mesure l'un après l'autre, pour qu'un capteur n'entende pas l'écho d'un autre.
+
 Sécurité : si l'ESP32 ne reçoit plus de commande pendant 0,3 s, il arrête les moteurs. La vitesse monte progressivement (0 à 100 % en 0,7 s).
+
+Filet de sécurité des ultrasons : si un capteur voit un obstacle à moins de 30 cm deux fois de suite, l'ESP32 refuse d'avancer (il écrit `US BLOCK`). Le robot peut toujours tourner pour se dégager. C'est Nav2 qui contourne les obstacles ; ce filet ne sert que si Nav2 n'a pas réagi à temps.
 
 Ouvrir le port série redémarre l'ESP32 : c'est normal, il est prêt en une demi-seconde.
 
@@ -69,7 +90,7 @@ Ouvrir le port série redémarre l'ESP32 : c'est normal, il est prêt en une dem
 
 | Nœud | Rôle |
 |---|---|
-| `base_node` | reçoit `/cmd_vel` (Nav2) et `/cmd_vel_teleop` (clavier) et envoie les consignes à l'ESP32 |
+| `base_node` | reçoit `/cmd_vel` (Nav2) et `/cmd_vel_teleop` (clavier) et envoie les consignes à l'ESP32 ; publie les ultrasons sur `/ultrasons/gauche`, `/ultrasons/centre`, `/ultrasons/droite` |
 | `teleop_clavier` | pilotage au clavier |
 | `scan_normalizer` | remet le balayage du lidar à un nombre de points fixe (utilisé par le lot `reperer`) |
 

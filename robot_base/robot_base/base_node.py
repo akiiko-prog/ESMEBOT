@@ -12,6 +12,13 @@ Au demarrage le robot est BLOQUE (parametre actif_au_demarrage). Etat publie sur
 /robot_base/etat (String JSON : actif, source) 2 fois par seconde.
     ros2 topic pub --once /robot_actif std_msgs/msg/Bool "data: true"
 
+Ultrasons (10/12) : l'ESP32 envoie "U <g> <c> <d>" (mm, 0 = rien vu) ~11 fois par seconde.
+Publies en sensor_msgs/Range sur /ultrasons/gauche, /ultrasons/centre, /ultrasons/droite
+(reperes us_gauche, us_centre, us_droite, places par navigation.launch.py). Nav2 s'en sert
+pour contourner les obstacles bas. "Rien vu" est publie a max_range (Nav2 efface alors le cone).
+Filet de securite de l'ESP32 (plus d'avance a moins de 30 cm) :
+    ros2 param set /robot_base securite_ultrasons false
+
 Reglage en direct (exemples) :
     ros2 param set /robot_base kp_v 0.6
     ros2 param set /robot_base closed_loop false     # revenir a la boucle ouverte
@@ -27,6 +34,7 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import SetParametersResult
 from rclpy.node import Node
+from sensor_msgs.msg import Range
 from std_msgs.msg import Bool, String
 
 # parametre -> (min, max) autorises en direct
@@ -39,6 +47,8 @@ LIVE = {
     'max_permille': (100, 1000),
     'min_rotation_speed': (0.0, 0.6),
 }
+
+ULTRASONS = ('gauche', 'centre', 'droite')  # ordre des valeurs dans la ligne "U" de l'ESP32
 
 
 def clamp(x, lo, hi):
@@ -100,6 +110,11 @@ class BaseNode(Node):
         # Verrou ON / STOP : sans ON, les ordres de Nav2 sont ignores
         self.actif = bool(p('actif_au_demarrage', False).value)
         self.bras = False  # balancement des bras (dernier ordre envoye a l'ESP32)
+        # Ultrasons HC-SR04 : portee utile limitee a 2 m (au-dela les mesures sont peu fiables)
+        self.us_max = p('ultrasons_portee_max', 2.0).value
+        self.us_fov = p('ultrasons_angle', 0.35).value   # rad, ~20 deg de cone utile
+        self.us_securite = bool(p('securite_ultrasons', True).value)
+        self.pub_us = [self.create_publisher(Range, f'ultrasons/{n}', 10) for n in ULTRASONS]
 
         self.create_subscription(Bool, 'robot_actif', self.on_actif, 10)
         self.pub_etat = self.create_publisher(String, 'robot_base/etat', 10)
@@ -125,6 +140,8 @@ class BaseNode(Node):
             s.open()
             self.ser = s
             self.bras = False  # l'ESP32 redemarre a la connexion : bras arretes
+            if not self.us_securite:
+                self.send('U 0')  # il redemarre filet actif : on lui redit de le couper
             self.get_logger().info(f'ESP32 connecte sur {self.port}')
         except serial.SerialException as e:
             self.get_logger().warn(f'ESP32 introuvable ({e}), nouvel essai...',
@@ -159,8 +176,28 @@ class BaseNode(Node):
             except (serial.SerialException, OSError, TypeError):
                 self.close()
                 continue
-            if line:
+            if line.startswith('U ') and line.count(' ') == 3:
+                self.publish_ultrasons(line)
+            elif line:
                 self.get_logger().info(f'ESP32 : {line}')
+
+    def publish_ultrasons(self, line):
+        try:
+            mms = [int(v) for v in line.split()[1:]]
+        except ValueError:
+            return
+        stamp = self.get_clock().now().to_msg()
+        for name, mm, pub in zip(ULTRASONS, mms, self.pub_us):
+            msg = Range()
+            msg.header.stamp = stamp
+            msg.header.frame_id = f'us_{name}'
+            msg.radiation_type = Range.ULTRASOUND
+            msg.field_of_view = float(self.us_fov)
+            msg.min_range = 0.03
+            msg.max_range = float(self.us_max)
+            r = mm / 1000.0
+            msg.range = r if 0.0 < r < self.us_max else float(self.us_max)  # 0 = rien vu
+            pub.publish(msg)
 
     # ---------- ROS ----------
     def on_cmd(self, msg):
@@ -192,7 +229,10 @@ class BaseNode(Node):
 
     def on_params(self, params):
         for prm in params:
-            if prm.name == 'closed_loop':
+            if prm.name == 'securite_ultrasons':
+                self.us_securite = bool(prm.value)
+                self.send('U 1' if self.us_securite else 'U 0')
+            elif prm.name == 'closed_loop':
                 self.closed_loop = bool(prm.value)
                 self.iv = self.iw = 0.0
                 self.get_logger().info('Asservissement : ' + ('ACTIF' if self.closed_loop else 'coupe'))
