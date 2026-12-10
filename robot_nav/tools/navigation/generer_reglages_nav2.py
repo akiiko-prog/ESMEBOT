@@ -91,21 +91,42 @@ scan_source = lambda obs_range, ray_range: {
 inflation = {'plugin': 'nav2_costmap_2d::InflationLayer',
              'inflation_radius': 0.7, 'cost_scaling_factor': 4.0}
 
+# --- Ultrasons HC-SR04 (3 a l'avant, en bas) : ce que le lidar rate (pieds de table, enfants) ---
+# Publies par robot_base (pont ESP32). Dans les deux costmaps : la locale ralentit / arrete,
+# la globale fait recalculer un chemin qui contourne l'obstacle.
+ULTRASONS = ['/ultrasons/gauche', '/ultrasons/centre', '/ultrasons/droite']
+range_layer = {'plugin': 'nav2_costmap_2d::RangeSensorLayer', 'enabled': True,
+               'topics': ULTRASONS, 'input_sensor_type': 'ALL',
+               # "rien vu" = max_range : efface le cone (une personne partie disparait)
+               'clear_on_max_reading': True,
+               'mark_threshold': 0.8, 'clear_threshold': 0.2,
+               'phi': 1.2, 'inflate_cone': 1.0, 'no_readings_timeout': 0.0}
+
 lc = params('local_costmap', 'local_costmap')
 lc.pop('voxel_layer', None)
 lc.pop('robot_radius', None)
 lc.update({'footprint': FOOTPRINT, 'footprint_padding': 0.02, 'width': 4, 'height': 4,
            'robot_base_frame': 'base_link',
-           'plugins': ['obstacle_layer', 'inflation_layer']})
+           'plugins': ['obstacle_layer', 'range_layer', 'inflation_layer']})
 lc['obstacle_layer'] = {'plugin': 'nav2_costmap_2d::ObstacleLayer', 'enabled': True,
                         'observation_sources': 'scan', 'scan': scan_source(3.5, 4.0)}
+lc['range_layer'] = dict(range_layer)
 lc['inflation_layer'] = dict(inflation)
 
 gcm = params('global_costmap', 'global_costmap')
 gcm.pop('robot_radius', None)
 gcm.update({'footprint': FOOTPRINT, 'footprint_padding': 0.02, 'robot_base_frame': 'base_link'})
 gcm['obstacle_layer'].update({'observation_sources': 'scan', 'scan': scan_source(5.5, 6.0)})
+gcm['plugins'] = ['static_layer', 'obstacle_layer', 'range_layer', 'inflation_layer']
+gcm['range_layer'] = dict(range_layer)
 gcm['inflation_layer'] = dict(inflation)
+
+# --- Collision monitor : dernier filtre avant les moteurs, voit aussi les ultrasons ---
+cm = params('collision_monitor')
+cm['observation_sources'] = ['scan', 'us_gauche', 'us_centre', 'us_droite']
+for topic in ULTRASONS:
+    cm['us_' + topic.rsplit('/', 1)[1]] = {'type': 'range', 'topic': topic,
+                                           'obstacles_angle': 0.035, 'enabled': True}
 
 # --- Vitesses et accelerations douces ---
 vs = params('velocity_smoother')

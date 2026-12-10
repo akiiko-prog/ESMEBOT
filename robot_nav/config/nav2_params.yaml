@@ -90,7 +90,10 @@ local_costmap:
       width: 4
       height: 4
       resolution: 0.05
-      plugins: [obstacle_layer, inflation_layer]
+      plugins: [obstacle_layer, range_layer, inflation_layer]
+      range_layer: {plugin: nav2_costmap_2d::RangeSensorLayer, enabled: true, topics: [/ultrasons/gauche,
+          /ultrasons/centre, /ultrasons/droite], input_sensor_type: ALL, clear_on_max_reading: true,
+        mark_threshold: 0.8, clear_threshold: 0.2, phi: 1.2, inflate_cone: 1.0, no_readings_timeout: 0.0}
       inflation_layer: {plugin: 'nav2_costmap_2d::InflationLayer', inflation_radius: 0.7,
         cost_scaling_factor: 4.0}
       static_layer: {plugin: 'nav2_costmap_2d::StaticLayer', map_subscribe_transient_local: true}
@@ -113,7 +116,7 @@ global_costmap:
       robot_base_frame: base_link
       resolution: 0.05
       track_unknown_space: true
-      plugins: [static_layer, obstacle_layer, inflation_layer]
+      plugins: [static_layer, obstacle_layer, range_layer, inflation_layer]
       obstacle_layer:
         plugin: nav2_costmap_2d::ObstacleLayer
         enabled: true
@@ -122,6 +125,9 @@ global_costmap:
           marking: true, clearing: true, obstacle_max_range: 5.5, obstacle_min_range: 0.0,
           raytrace_max_range: 6.0, raytrace_min_range: 0.0}
       static_layer: {plugin: 'nav2_costmap_2d::StaticLayer', map_subscribe_transient_local: true}
+      range_layer: {plugin: nav2_costmap_2d::RangeSensorLayer, enabled: true, topics: [/ultrasons/gauche,
+          /ultrasons/centre, /ultrasons/droite], input_sensor_type: ALL, clear_on_max_reading: true,
+        mark_threshold: 0.8, clear_threshold: 0.2, phi: 1.2, inflate_cone: 1.0, no_readings_timeout: 0.0}
       inflation_layer: {plugin: 'nav2_costmap_2d::InflationLayer', inflation_radius: 0.7,
         cost_scaling_factor: 4.0}
       always_send_full_costmap: true
@@ -212,8 +218,11 @@ collision_monitor:
     FootprintApproach: {type: polygon, action_type: approach, footprint_topic: /local_costmap/published_footprint,
       time_before_collision: 1.2, simulation_time_step: 0.1, min_points: 6, visualize: false,
       enabled: true}
-    observation_sources: [scan]
+    observation_sources: [scan, us_gauche, us_centre, us_droite]
     scan: {type: scan, topic: scan, min_height: 0.15, max_height: 2.0, enabled: true}
+    us_gauche: {type: range, topic: /ultrasons/gauche, obstacles_angle: 0.035, enabled: true}
+    us_centre: {type: range, topic: /ultrasons/centre, obstacles_angle: 0.035, enabled: true}
+    us_droite: {type: range, topic: /ultrasons/droite, obstacles_angle: 0.035, enabled: true}
 docking_server:
   ros__parameters:
     controller_frequency: 50.0
