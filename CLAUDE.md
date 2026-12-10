@@ -113,10 +113,12 @@ Aussi : arrêt d'urgence physique coupant le 24 V, IP réservée pour le Pi (sin
 ## Où on en est
 _Dernière mise à jour : 2026-12-10_
 
-**Fait :**
-- 07/12 : fusion et SLAM dans `robot_nav`, carte du hall (`maps/hall_propre`), localisation automatique. Robot complet avec `Deplacer` et `autonome`.
-- 10/12 : branches rangées par rôle (`reperer`, `Deplacer`, `autonome`) ; `CLAUDE.md` réécrit pour tout le robot, architecture dans `docs/architecture.md`.
+**Fait pendant cette séance :**
+- Pi mis à jour avec les nouveaux noms de `tools/` et le nouveau site web (`site_telephone/`), lieux renommés (Accueil, Admissions, FabLab, Parcours). Ultrasons installés : firmware v2 compilé et flashé, `/ultrasons/*` à ~11 Hz, `range_layer` chargé par Nav2 (capteurs **pas encore câblés**).
+- Alimentation : `tools/reglages/verifier_alimentation.py` + service utilisateur `alimentation` (log `/tmp/alimentation.log`). `ruben` ajouté au groupe `video` (lecture de la tension). Câble 2 A : ~4,9 V au repos, mais **6 coupures par sous-tension en roulant** (creux à 4,67 V).
+- Cartographie avec reprise après coupure : `tools/cartographie/cartographier.sh <nom> [--reprendre]`, `sauvegarde_continue.py` (SLAM toutes les 20 s dans `~/maps/<nom>_reprise/`), `reprendre_cartographie.py`. Testée 5 fois, mais la carte `etage2` obtenue est **fausse** : à refaire.
+- IP du Pi changée ce matin (retrouvée par balayage du port 22) : la réserver.
 
 **Prochaine étape :**
-- Mettre le Pi à jour avec les nouveaux noms de fichiers (voir « Le dépôt »).
-- Puis les objectifs : Pi sur batterie, ultrasons, carte du 2ᵉ étage.
+- Batteries pleines (mesurer la 24 V), vérifier le 5 V (> 4,9 V avec `verifier_alimentation.py --une-fois`), puis refaire la carte du 2ᵉ étage avec `cartographier.sh etage2`, lentement.
+- Ensuite : régler l'alimentation du Pi pour de bon (câble court 5 A ou abaisseur séparé), câbler les ultrasons et mesurer leurs vraies positions.

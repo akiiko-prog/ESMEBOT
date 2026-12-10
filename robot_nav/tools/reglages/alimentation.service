@@ -1,0 +1,15 @@
+# Service UTILISATEUR : verifie l'alimentation du Pi a chaque demarrage
+# (verdict apres 30 s, puis surveillance). Journal : /tmp/alimentation.log
+# Installation : cp alimentation.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#                systemctl --user enable --now alimentation
+[Unit]
+Description=Verification de l'alimentation du Pi (tools/reglages/verifier_alimentation.py)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /home/ruben/robot_ws/src/robot_nav/tools/reglages/verifier_alimentation.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
