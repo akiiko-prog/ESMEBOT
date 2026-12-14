@@ -14,7 +14,7 @@ Description complète du robot (matériel, alimentation, nœuds ROS, choix techn
 1. **Pi autonome sur batterie** : plus de câble secteur (voir l'alimentation dans `docs/architecture.md`).
 2. **Capteurs à ultrasons** pour voir les petits obstacles que le lidar rate (tables, chaises, enfants).
 3. **Cartographier tout le 2ᵉ étage**, pas seulement le hall (nouvelle carte, nouveaux lieux, plus de boutons sur la page).
-Aussi : arrêt d'urgence physique coupant le 24 V, IP réservée pour le Pi (sinon le QR code devient faux), lot `presenter` à définir.
+Aussi : IP réservée pour le Pi (sinon le QR code devient faux), lot `presenter` à définir.
 
 ## Où tourne quoi
 - **Claude Code tourne sur le PC**, dans Ubuntu 24.04 (WSL), dans ce clone.
@@ -77,7 +77,7 @@ Aussi : arrêt d'urgence physique coupant le 24 V, IP réservée pour le Pi (sin
 - Clavier resté en MANUEL → Nav2 bloqué : touche `a`.
 - Destinations grisées tant que la localisation n'est pas OK (score 0,8–0,95) : c'est voulu.
 - Lidar à 1,17 m : ne voit ni tables, ni chaises, ni enfants → rouler lentement, quelqu'un à côté.
-- Le STOP de la page passe par le Wi-Fi : ce n'est **pas** un arrêt d'urgence.
+- Le STOP de la page passe par le Wi-Fi : ce n'est **pas** un arrêt d'urgence. Le vrai arrêt d'urgence est le bouton physique sur le robot (coupe tout).
 - 84,5 cm de large : ne passe pas les portes → guide jusqu'à la porte.
 - Pi sur batterie : il s'éteint au démarrage des moteurs (chute de tension dans le câble) → USB-C secteur en attendant.
 - Lidar branché après le boot : service « active » sans `/scan` → `sudo systemctl restart ldlidar`, puis relancer.
@@ -112,14 +112,15 @@ Aussi : arrêt d'urgence physique coupant le 24 V, IP réservée pour le Pi (sin
 - Après un changement de position du lidar ou de l'IMU : mettre à jour `fusion.launch.py` (`tools/reglages/mesurer_inclinaison_imu.py` pour l'IMU), puis relancer la fusion.
 
 ## Où on en est
-_Dernière mise à jour : 2026-12-10_
+_Dernière mise à jour : 2026-12-14_
 
 **Fait pendant cette séance :**
-- Pi mis à jour avec les nouveaux noms de `tools/` et le nouveau site web (`site_telephone/`), lieux renommés (Accueil, Admissions, FabLab, Parcours). Ultrasons installés : firmware v2 compilé et flashé, `/ultrasons/*` à ~11 Hz, `range_layer` chargé par Nav2 (capteurs **pas encore câblés**).
-- Alimentation : `tools/reglages/verifier_alimentation.py` + service utilisateur `alimentation` (log `/tmp/alimentation.log`). `ruben` ajouté au groupe `video` (lecture de la tension). Câble 2 A : ~4,9 V au repos, mais **6 coupures par sous-tension en roulant** (creux à 4,67 V).
-- Cartographie avec reprise après coupure : `tools/cartographie/cartographier.sh <nom> [--reprendre]`, `sauvegarde_continue.py` (SLAM toutes les 20 s dans `~/maps/<nom>_reprise/`), `reprendre_cartographie.py`. Testée 5 fois, mais la carte `etage2` obtenue est **fausse** : à refaire.
-- IP du Pi changée ce matin (retrouvée par balayage du port 22) : la réserver.
+- Alimentation du Pi sur batterie : un autre câble USB-C (ampérage inconnu) essayé, **moins bon** (sous-tension dès le démarrage, `get_throttled` = `0x50000`). Retour à l'ancien câble : 4,82 V mini au démarrage, ~4,95 V au repos, `0x0`.
+- Balade au clavier avec l'ancien câble : **aucune coupure**, rien sous ~4,80 V (contre 6 coupures à 4,67 V le 10/12). Batteries peut-être rechargées depuis : à confirmer. Marge faible (~0,15 V au-dessus du seuil du Pi).
+- 3 HC-SR04 montés et alimentés ; Trig/Echo **pas encore branchés** (topics `/ultrasons/*` à 11 Hz mais bloqués à 2,00 m = « rien vu »). Firmware ultrasons flashé et sur GitHub (`Deplacer`, commit `0904b3b`).
+- Arrêt d'urgence physique : il existe déjà et coupe toute l'alimentation (docs corrigées).
+- En fin de séance, le Pi ne répondait plus en SSH (éteint ou IP changée ?).
 
 **Prochaine étape :**
-- Batteries pleines (mesurer la 24 V), vérifier le 5 V (> 4,9 V avec `verifier_alimentation.py --une-fois`), puis refaire la carte du 2ᵉ étage avec `cartographier.sh etage2`, lentement.
-- Ensuite : régler l'alimentation du Pi pour de bon (câble court 5 A ou abaisseur séparé), câbler les ultrasons et mesurer leurs vraies positions.
+- Brancher Trig (D21/D22/D23) en direct et Echo (D34/D35/D36) **via un pont diviseur 1 kΩ / 2 kΩ**, puis tester avec un objet à 50 cm devant chaque capteur.
+- Confirmer la charge des batteries (mesurer la 24 V), puis refaire la carte du 2ᵉ étage avec `cartographier.sh etage2`, en suivant `/tmp/alimentation.log`.

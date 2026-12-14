@@ -132,7 +132,7 @@ Les branches n'ont pas d'historique commun ; sur le Pi, elles sont réunies dans
 
 ## 8. Limites et évolutions prévues
 - Lidar à 1,17 m : ne voit ni tables, ni chaises, ni enfants. Piste : capteur bas à l'avant ou zones interdites Nav2.
-- STOP du téléphone passe par le Wi-Fi : un arrêt d'urgence physique coupant le 24 V est à ajouter.
+- STOP du téléphone passe par le Wi-Fi : ce n'est pas un arrêt d'urgence. Le robot a un arrêt d'urgence physique qui coupe toute l'alimentation.
 - Pi sur secteur : passage sur batterie à faire.
 - 84,5 cm de large : le robot guide jusqu'à la porte, sans la franchir.
 - Odométrie sans encodeurs : risque de dérive dans les longs couloirs pauvres en repères.
