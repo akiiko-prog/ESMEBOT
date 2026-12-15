@@ -78,9 +78,6 @@
           font-weight:700; box-shadow:0 4px 0 var(--marine); }
   .lieu.dest { background:var(--vert); color:var(--marine); box-shadow:0 4px 0 var(--vert-fonce); }
   .lieu:disabled { background:#B9C7DD; color:#F4F7FB; box-shadow:none; }
-  /* emplacement sans lieu enregistré sur le robot */
-  .lieu.libre, .lieu.libre:disabled { background:transparent; color:#9DB0CF; box-shadow:none;
-          border:2px dashed #B9C7DD; font-size:18px; font-weight:600; }
   #message { position:fixed; left:50%; bottom:20px; transform:translateX(-50%);
              background:var(--marine); color:#fff; padding:12px 18px; border-radius:12px;
              font-size:15px; max-width:90%; text-align:center; opacity:0; transition:opacity .3s;
@@ -148,7 +145,7 @@ let etat = null, distDepart = null, lieuxAffiches = '';
 // Ordre des boutons de destination (6 cases). Chaque nom doit être écrit exactement comme
 // sur le robot (lieux.py ajouter NOM). null = case pas encore attribuée : elle prend le
 // premier lieu enregistré qui n'est pas dans cette liste, sinon elle reste grisée.
-const ORDRE = ['Accueil', 'FabLab', 'Parcours', 'Admissions', null, null];
+const ORDRE = ['Accueil', 'FabLab', 'Parcours', 'Admissions', 'Professeurs', 'Projets Etudiants'];
 
 function message(t) {
   const m = $('message'); m.textContent = t; m.classList.add('vu');

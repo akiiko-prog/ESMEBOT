@@ -52,41 +52,35 @@ Branches par lot : `autonome` (ce site), `reperer`, `Deplacer`, `presenter`. Rub
 lui-même ; ne pas pousser sur `main` sans son accord.
 
 ## Où on en est
-_Dernière mise à jour : 10 décembre 2026_
+_Dernière mise à jour : 15 décembre 2026_
 
-**Déjà fait (commit 738d030) :** couleurs ESME, police Kumbh Sans et logo (liste
-`FICHIERS`), lieux renommés (Accueil, FabLab, Parcours, Admissions) dans
-`maps/hall_lieux.yaml`, ordre des boutons par `ORDRE` (6 cases, 2 libres), aperçu qui se
-recharge à chaque `Ctrl+S`.
-
-**Fait pendant cette séance (commit fd2425c) :**
-- STOP et ON dans un bloc `#commandes` : STOP grand (134 px, rouge vif + halo) quand le
-  robot bouge ou que la connexion est perdue, petit (60 px) à l'arrêt, ON grandit alors.
-  Hauteur totale constante (la page ne saute pas), animation « bloop » de 0,5 s.
-  La page démarre en `.bouge` (grand STOP) tant qu'on n'a pas de nouvelles du robot.
-- Bouton des bras : plus en rose, contour bleu ESME au repos, fond marine + texte vert
-  quand les bras bougent.
-- Bouton Relocaliser à 3 états : discret (contour orange), `.urgent` (orange vif, plus
-  grand) si la position est douteuse ou en échec, `.encours` (orange qui « respire »).
-- Règle de sécurité du STOP réécrite dans ce fichier ; ambitions ajoutées plus bas.
-- Dépôt rangé par rôle : `tools/site_telephone/`, `tools/navigation/`, `tools/demarrage/`,
-  fichiers renommés (interface_web → page.html / serveur.py, but.py → aller_a_un_point.py,
-  qr_code.py → fabriquer_qr_code.py, gen_nav2_params.py → generer_reglages_nav2.py,
-  demarrage.sh → demarrer_robot.sh). Plan dans README.md.
+**Fait pendant cette séance :**
+- Aperçu vérifié après le rangement de `tools/` : page, police, logo et les 6 adresses de
+  l'API répondent. Python installé sur le PC (Microsoft Store), `Ctrl+Maj+B` peut marcher.
+- Destinations 5 et 6 nommées dans `ORDRE` (page.html) : `Professeurs` et
+  `Projets Etudiants`. Grises tant qu'elles ne sont pas enregistrées sur le Pi.
+- Les 6 boutons de destination ont la même mise en forme : le style à part des cases
+  vides (`.lieu.libre` : pointillés, texte plus petit) est supprimé.
+- Procédure écrite pour remplacer l'ancien site sur le Pi (scp des dossiers
+  `site_telephone/`, `navigation/`, `demarrage/`, sauvegardes `.avant`, nouveau
+  `robot.service`).
 
 **Prochaine étape :**
-- Mettre à jour le Pi après le rangement : `git pull`, puis recopier
-  `tools/demarrage/robot.service` dans `~/.config/systemd/user/`, `systemctl --user
-  daemon-reload`, `systemctl --user restart robot`. Sinon le démarrage auto cherche
-  l'ancien `tools/demarrage.sh` ; supprimer les vieux fichiers restés dans `tools/`.
-- Vérifier les nouveaux boutons dans l'aperçu (STOP grand/petit, bras, Relocaliser).
-- Tester sur le vrai Pi : copier `hall_lieux.yaml` (nouveaux noms), vérifier que la police
-  et le logo s'affichent sur un téléphone, puis enregistrer les 2 destinations manquantes.
+- Sur le Pi : installer le nouveau site et le nouveau `robot.service` (arrêter le robot,
+  sauvegarder, copier, `daemon-reload`, `restart`), vérifier sur un téléphone, puis
+  supprimer les vieux fichiers de `tools/` (garder `localiser.py`).
+- Enregistrer les 2 nouveaux lieux devant les salles :
+  `python3 lieux.py ajouter Professeurs` et `python3 lieux.py ajouter "Projets Etudiants"`
+  (nom écrit exactement comme dans `ORDRE`).
 
 **Ambitions suivantes (plus tard) :**
 - Aujourd'hui, seul le hall est cartographié (lieux dans `maps/hall_lieux.yaml`).
 - Pi autonome sur batterie : plus de câble branché sur le secteur.
 - Capteurs à ultrasons pour voir les petits obstacles que le lidar rate (pieds de tables,
-  chaises…).
+  chaises…). Côté Nav2 c'est branché (commit b7cfd3c) ; reste à mesurer les positions
+  des capteurs sur le robot et à recevoir les mesures de base_node (branche Deplacer).
 - Cartographier tout le 2ᵉ étage, pas seulement le hall, pour que le robot aille plus loin
-  (nouvelle carte, nouveaux lieux, donc plus de boutons sur la page).
+  (nouvelle carte, nouveaux lieux, donc plus de boutons sur la page). Chaque bouton de
+  destination (`ORDRE` dans page.html) aura alors son propre point sur la carte. Les lieux
+  sont rangés par carte (`~/maps/<carte>_lieux.yaml`) : sur une nouvelle carte, il faudra
+  ré-enregistrer TOUS les lieux, y compris ceux du hall, car les coordonnées changent.
