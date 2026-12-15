@@ -104,6 +104,7 @@ Aussi : IP réservée pour le Pi (sinon le QR code devient faux), lot `presenter
 4. Sauvegarder pendant que le SLAM tourne : `ros2 run nav2_map_server map_saver_cli -f ~/maps/<nom> --ros-args -p save_map_timeout:=20.0`.
 5. Nettoyer : `python3 ~/robot_ws/src/robot_nav/tools/cartographie/nettoyer_carte.py ~/maps/<nom>.yaml ~/maps/<nom>_propre`.
 6. Copier la carte dans `maps/` du dépôt (`ssh robotpi "cat ~/maps/<fichier>" > maps/<fichier>`), arrêter la cartographie (`pkill -TERM -f '[c]artographie.launch'`), relancer le service `robot`.
+7. **Toujours ajouter une version PNG** de chaque carte sauvegardée (brute et `_propre`), pour la voir directement sur GitHub : sur le PC, `python3 -c "from PIL import Image; Image.open('maps/<nom>.pgm').save('maps/<nom>.png')"`. Commiter ensemble le `.pgm`, le `.yaml` et le `.png`.
 - Si la nouvelle carte remplace `hall_propre`, les lieux (`hall_lieux.yaml`, branche `autonome`) sont à refaire, et `demarrer_robot.sh` (variable `CARTE`) à adapter.
 - Long couloir sans repères : rf2o peut se tromper sur la distance, aller lentement et refermer les boucles.
 
