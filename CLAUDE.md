@@ -113,16 +113,14 @@ Aussi : IP réservée pour le Pi (sinon le QR code devient faux), lot `presenter
 - Après un changement de position du lidar ou de l'IMU : mettre à jour `fusion.launch.py` (`tools/reglages/mesurer_inclinaison_imu.py` pour l'IMU), puis relancer la fusion.
 
 ## Où on en est
-_Dernière mise à jour : 2026-12-17_
+_Dernière mise à jour : 2026-12-17 (fin de journée)_
 
 **Fait pendant cette séance :**
-- Nouveau câble USB-C pour le Pi sur batterie : **aucune sous-tension** (`0x0`) de toute la séance, 4,85 V au plus bas en roulant (contre ~4,80 V avec l'ancien), ~5,0 V au repos. Marge encore faible.
-- Carte du 2ᵉ étage faite au clavier : **`esme_v1`** (brute + `_propre`, PNG) sur le Pi (`~/maps/`) et dans `maps/` (`reperer`). Provisoire : quelques passants restent en lignes noires. Sauvegarde SLAM dans `~/maps/esme_v1_reprise/`.
-- ⚠ Incident : pendant une carto, le robot a continué seul et le clavier ne répondait plus (Pi injoignable en SSH, puis redémarré). Cause probable : `teleop_clavier` (sur le Pi) republie la dernière vitesse en boucle même sans touche reçue ; si le lien SSH/Wi-Fi gèle, le robot continue. Pas encore corrigé (choix de Ruben).
-- Pi comparé à `autonome` (dd8cdb5) : il avait déjà le rangement de `tools/`, plus aucun ancien nom. Seule `site_telephone/page.html` était en retard → remplacée (boutons Professeurs et Projets Etudiants), service relancé, page OK (HTTP 200). Sauvegardes sur le Pi : `~/tools.avant`, `~/robot.service.avant`, `~/maps/hall_lieux.yaml.avant`.
+- Carte du 2ᵉ étage refaite, étage vide : **`esme_v2`** (brute + `_propre`, PNG) dans `maps/`. Retenue à la place d'`esme_v1` : piliers alignés et réguliers, échelle confirmée au mètre (5,3 m entre poteaux), plus de passants. Localisation 0,77–0,94 jusqu'à 24 m du départ.
+- Démarrage auto (`autonome`) passé sur `esme_v2_propre` ; la page lit `~/maps/esme_v2_lieux.yaml` (`--carte esme_v2`). Lieux enregistrés : Accueil, FabLab, Professeurs, Admissions (copie dans `maps/esme_v2_lieux.yaml` d'`autonome`). Nouveau QR code (hors dépôt).
+- ⚠ Sur batterie, **l'arrêt d'urgence physique coupe aussi le Pi** (coupure brutale à 15 h 32, risque pour la carte SD) : pendant les réglages, arrêter au clavier (espace).
 
 **Prochaine étape :**
-- Page et QR code vérifiés sur téléphone (OK) : supprimer les sauvegardes `.avant` du Pi. Enregistrer les lieux `Professeurs` et `Projets Etudiants` (`lieux.py ajouter`).
-- Refaire la carte quand l'étage est vide : `cartographier.sh esme_v2`, puis tester `localiser.py` dessus, passer `CARTE` de `demarrer_robot.sh` sur la nouvelle carte et refaire les lieux (`lieux.py ajouter NOM`).
-- En carto au clavier : rouler lentement, main près de l'arrêt d'urgence physique. Piste : arrêt auto du clavier sans touche depuis ~1 s (`teleop_clavier.py`, `Deplacer`).
-- Ultrasons : brancher Trig (D21/D22/D23) en direct et Echo (D34/D35/D36) via un pont diviseur 1 kΩ / 2 kΩ, puis tester à 50 cm.
+- Enregistrer `Parcours` et `"Projets Etudiants"` avec `lieux.py --carte esme_v2 ajouter NOM` (sans `--carte`, ça écrit dans les lieux du hall), puis tester un vrai trajet depuis la page.
+- Ménage sur le Pi : sauvegardes `.avant` (`~/tools.avant`, `~/robot.service.avant`, `~/demarrer_robot.sh.avant`, `~/maps/hall_lieux.yaml.avant`) et essais `~/maps/esme_v2_reprise_*`.
+- Ultrasons : brancher Trig (D21/D22/D23) et Echo (D34/D35/D36) via pont diviseur 1 kΩ / 2 kΩ, tester à 50 cm. Piste sécurité : arrêt auto du clavier sans touche depuis ~1 s.
