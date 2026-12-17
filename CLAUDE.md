@@ -118,9 +118,9 @@ _Dernière mise à jour : 2026-12-17 (fin de journée)_
 **Fait pendant cette séance :**
 - Carte du 2ᵉ étage refaite, étage vide : **`esme_v2`** (brute + `_propre`, PNG) dans `maps/`. Retenue à la place d'`esme_v1` : piliers alignés et réguliers, échelle confirmée au mètre (5,3 m entre poteaux), plus de passants. Localisation 0,77–0,94 jusqu'à 24 m du départ.
 - Démarrage auto (`autonome`) passé sur `esme_v2_propre` ; la page lit `~/maps/esme_v2_lieux.yaml` (`--carte esme_v2`). Lieux enregistrés : Accueil, FabLab, Professeurs, Admissions (copie dans `maps/esme_v2_lieux.yaml` d'`autonome`). Nouveau QR code (hors dépôt).
+- Ménage sur le Pi : sauvegardes `.avant` et essais de carto supprimés (~270 Mo). Gardés : `~/maps/esme_v2_reprise` (pour prolonger la carte) et `esme_v1_reprise`.
 - ⚠ Sur batterie, **l'arrêt d'urgence physique coupe aussi le Pi** (coupure brutale à 15 h 32, risque pour la carte SD) : pendant les réglages, arrêter au clavier (espace).
 
 **Prochaine étape :**
 - Enregistrer `Parcours` et `"Projets Etudiants"` avec `lieux.py --carte esme_v2 ajouter NOM` (sans `--carte`, ça écrit dans les lieux du hall), puis tester un vrai trajet depuis la page.
-- Ménage sur le Pi : sauvegardes `.avant` (`~/tools.avant`, `~/robot.service.avant`, `~/demarrer_robot.sh.avant`, `~/maps/hall_lieux.yaml.avant`) et essais `~/maps/esme_v2_reprise_*`.
 - Ultrasons : brancher Trig (D21/D22/D23) et Echo (D34/D35/D36) via pont diviseur 1 kΩ / 2 kΩ, tester à 50 cm. Piste sécurité : arrêt auto du clavier sans touche depuis ~1 s.
