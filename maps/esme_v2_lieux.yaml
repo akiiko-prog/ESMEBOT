@@ -1,0 +1,18 @@
+# Lieux nommes sur la carte esme_v2_propre (2e etage) (x, y en metres, cap en degres).
+# Ajouter un lieu : amener le robot devant la porte, puis  python3 lieux.py --carte esme_v2 ajouter NOM
+Accueil:
+  cap: 28.0
+  x: -0.84
+  y: -0.008
+Admissions:
+  cap: -89.1
+  x: 2.506
+  y: 23.755
+FabLab:
+  cap: -118.1
+  x: 1.301
+  y: 6.131
+Professeurs:
+  cap: -141.8
+  x: 5.114
+  y: 6.414

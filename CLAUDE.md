@@ -52,29 +52,23 @@ Branches par lot : `autonome` (ce site), `reperer`, `Deplacer`, `presenter`. Rub
 lui-même ; ne pas pousser sur `main` sans son accord.
 
 ## Où on en est
-_Dernière mise à jour : 15 décembre 2026_
+_Dernière mise à jour : 17 décembre 2026_
 
 **Fait pendant cette séance :**
-- Aperçu vérifié après le rangement de `tools/` : page, police, logo et les 6 adresses de
-  l'API répondent. Python installé sur le PC (Microsoft Store), `Ctrl+Maj+B` peut marcher.
-- Destinations 5 et 6 nommées dans `ORDRE` (page.html) : `Professeurs` et
-  `Projets Etudiants`. Grises tant qu'elles ne sont pas enregistrées sur le Pi.
-- Les 6 boutons de destination ont la même mise en forme : le style à part des cases
-  vides (`.lieu.libre` : pointillés, texte plus petit) est supprimé.
-- Procédure écrite pour remplacer l'ancien site sur le Pi (scp des dossiers
-  `site_telephone/`, `navigation/`, `demarrage/`, sauvegardes `.avant`, nouveau
-  `robot.service`).
+- Démarrage auto passé sur la carte du 2ᵉ étage : `CARTE` de `demarrer_robot.sh` vaut
+  `esme_v2_propre.yaml`, et la page reçoit `--carte esme_v2` (nom déduit de `CARTE`), donc
+  elle lit `~/maps/esme_v2_lieux.yaml`. Installé sur le Pi (ancien : `~/demarrer_robot.sh.avant`).
+- Lieux enregistrés sur `esme_v2` (copie dans `maps/esme_v2_lieux.yaml`) : Accueil, FabLab, Professeurs, Admissions
+  (scores de localisation 0,86–0,94). Page OK (HTTP 200). Nouveau QR code (hors dépôt).
 
 **Prochaine étape :**
-- Sur le Pi : installer le nouveau site et le nouveau `robot.service` (arrêter le robot,
-  sauvegarder, copier, `daemon-reload`, `restart`), vérifier sur un téléphone, puis
-  supprimer les vieux fichiers de `tools/` (garder `localiser.py`).
-- Enregistrer les 2 nouveaux lieux devant les salles :
-  `python3 lieux.py ajouter Professeurs` et `python3 lieux.py ajouter "Projets Etudiants"`
-  (nom écrit exactement comme dans `ORDRE`).
+- Enregistrer `Parcours` et `"Projets Etudiants"`, **toujours avec `--carte esme_v2`**
+  (sinon `lieux.py` écrit dans les lieux du hall) : `python3 lieux.py --carte esme_v2 ajouter NOM`,
+  puis recopier `~/maps/esme_v2_lieux.yaml` dans `maps/`.
+- Tester un vrai trajet depuis la page (ON, puis une destination), quelqu'un à côté.
 
 **Ambitions suivantes (plus tard) :**
-- Aujourd'hui, seul le hall est cartographié (lieux dans `maps/hall_lieux.yaml`).
+- Le 2ᵉ étage est cartographié (`esme_v2`, branche `reperer`) ; le hall reste en archive.
 - Pi autonome sur batterie : plus de câble branché sur le secteur.
 - Capteurs à ultrasons pour voir les petits obstacles que le lidar rate (pieds de tables,
   chaises…). Côté Nav2 c'est branché (commit b7cfd3c) ; reste à mesurer les positions
