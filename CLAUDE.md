@@ -119,8 +119,10 @@ _Dernière mise à jour : 2026-12-17_
 - Nouveau câble USB-C pour le Pi sur batterie : **aucune sous-tension** (`0x0`) de toute la séance, 4,85 V au plus bas en roulant (contre ~4,80 V avec l'ancien), ~5,0 V au repos. Marge encore faible.
 - Carte du 2ᵉ étage faite au clavier : **`esme_v1`** (brute + `_propre`, PNG) sur le Pi (`~/maps/`) et dans `maps/` (`reperer`). Provisoire : quelques passants restent en lignes noires. Sauvegarde SLAM dans `~/maps/esme_v1_reprise/`.
 - ⚠ Incident : pendant une carto, le robot a continué seul et le clavier ne répondait plus (Pi injoignable en SSH, puis redémarré). Cause probable : `teleop_clavier` (sur le Pi) republie la dernière vitesse en boucle même sans touche reçue ; si le lien SSH/Wi-Fi gèle, le robot continue. Pas encore corrigé (choix de Ruben).
+- Pi comparé à `autonome` (dd8cdb5) : il avait déjà le rangement de `tools/`, plus aucun ancien nom. Seule `site_telephone/page.html` était en retard → remplacée (boutons Professeurs et Projets Etudiants), service relancé, page OK (HTTP 200). Sauvegardes sur le Pi : `~/tools.avant`, `~/robot.service.avant`, `~/maps/hall_lieux.yaml.avant`.
 
 **Prochaine étape :**
+- Page et QR code vérifiés sur téléphone (OK) : supprimer les sauvegardes `.avant` du Pi. Enregistrer les lieux `Professeurs` et `Projets Etudiants` (`lieux.py ajouter`).
 - Refaire la carte quand l'étage est vide : `cartographier.sh esme_v2`, puis tester `localiser.py` dessus, passer `CARTE` de `demarrer_robot.sh` sur la nouvelle carte et refaire les lieux (`lieux.py ajouter NOM`).
 - En carto au clavier : rouler lentement, main près de l'arrêt d'urgence physique. Piste : arrêt auto du clavier sans touche depuis ~1 s (`teleop_clavier.py`, `Deplacer`).
 - Ultrasons : brancher Trig (D21/D22/D23) en direct et Echo (D34/D35/D36) via un pont diviseur 1 kΩ / 2 kΩ, puis tester à 50 cm.
