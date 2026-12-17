@@ -1,4 +1,4 @@
-image: etage2.pgm
+image: esme_v1.pgm
 mode: trinary
 resolution: 0.050
 origin: [-36.360, -8.092, 0]
