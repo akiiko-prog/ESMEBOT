@@ -1,0 +1,7 @@
+image: etage2.pgm
+mode: trinary
+resolution: 0.050
+origin: [-36.360, -8.092, 0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196
