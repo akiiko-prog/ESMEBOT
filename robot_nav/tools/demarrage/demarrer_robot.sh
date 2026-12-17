@@ -1,8 +1,8 @@
 #!/bin/bash
 # Demarrage automatique du robot guide : lance par le service utilisateur robot.service
 # (~/.config/systemd/user/robot.service), au branchement du Pi.
-#   1. Nav2 sur la carte du hall (+ fusion IMU/lidar, base_node, Foxglove)
-#   2. l'interface web (QR code) sur le port 8080
+#   1. Nav2 sur la carte du 2e etage esme_v2 (+ fusion IMU/lidar, base_node, Foxglove)
+#   2. l'interface web (QR code) sur le port 8080, avec les lieux de cette carte
 #   3. la localisation automatique du robot sur la carte
 # Le robot demarre BLOQUE : il ne roule qu'apres ON sur l'interface.
 # Commandes (sans sudo) :
@@ -12,12 +12,15 @@
 #   journalctl --user -u robot -f    # messages
 # Logs : /tmp/nav_hall.log, /tmp/interface_web.log, /tmp/localisation.log
 source /home/ruben/robot_env.sh
-CARTE=${CARTE:-/home/ruben/maps/hall_propre.yaml}
+CARTE=${CARTE:-/home/ruben/maps/esme_v2_propre.yaml}
+# Lieux de la carte : esme_v2_propre.yaml -> ~/maps/esme_v2_lieux.yaml (hall_propre -> hall_lieux)
+NOM_CARTE=$(basename "$CARTE" .yaml)
+NOM_CARTE=${NOM_CARTE%_propre}
 OUTILS=/home/ruben/robot_ws/src/robot_nav/tools
 
 # "en cours" des le debut : l'interface refuse les destinations tant que ce n'est pas fini
 echo "Localisation..." > /tmp/localisation.log
-python3 -u "$OUTILS/site_telephone/serveur.py" > /tmp/interface_web.log 2>&1 &
+python3 -u "$OUTILS/site_telephone/serveur.py" --carte "$NOM_CARTE" > /tmp/interface_web.log 2>&1 &
 WEB=$!
 NAV=
 trap 'kill -TERM $NAV $WEB 2>/dev/null; wait; exit 0' TERM INT
