@@ -113,15 +113,14 @@ Aussi : IP réservée pour le Pi (sinon le QR code devient faux), lot `presenter
 - Après un changement de position du lidar ou de l'IMU : mettre à jour `fusion.launch.py` (`tools/reglages/mesurer_inclinaison_imu.py` pour l'IMU), puis relancer la fusion.
 
 ## Où on en est
-_Dernière mise à jour : 2026-12-14_
+_Dernière mise à jour : 2026-12-17_
 
 **Fait pendant cette séance :**
-- Alimentation du Pi sur batterie : un autre câble USB-C (ampérage inconnu) essayé, **moins bon** (sous-tension dès le démarrage, `get_throttled` = `0x50000`). Retour à l'ancien câble : 4,82 V mini au démarrage, ~4,95 V au repos, `0x0`.
-- Balade au clavier avec l'ancien câble : **aucune coupure**, rien sous ~4,80 V (contre 6 coupures à 4,67 V le 10/12). Batteries peut-être rechargées depuis : à confirmer. Marge faible (~0,15 V au-dessus du seuil du Pi).
-- 3 HC-SR04 montés et alimentés ; Trig/Echo **pas encore branchés** (topics `/ultrasons/*` à 11 Hz mais bloqués à 2,00 m = « rien vu »). Firmware ultrasons flashé et sur GitHub (`Deplacer`, commit `0904b3b`).
-- Arrêt d'urgence physique : il existe déjà et coupe toute l'alimentation (docs corrigées).
-- En fin de séance, le Pi ne répondait plus en SSH (éteint ou IP changée ?).
+- Nouveau câble USB-C pour le Pi sur batterie : **aucune sous-tension** (`0x0`) de toute la séance, 4,85 V au plus bas en roulant (contre ~4,80 V avec l'ancien), ~5,0 V au repos. Marge encore faible.
+- Carte du 2ᵉ étage faite au clavier : **`esme_v1`** (brute + `_propre`, PNG) sur le Pi (`~/maps/`) et dans `maps/` (`reperer`). Provisoire : quelques passants restent en lignes noires. Sauvegarde SLAM dans `~/maps/esme_v1_reprise/`.
+- ⚠ Incident : pendant une carto, le robot a continué seul et le clavier ne répondait plus (Pi injoignable en SSH, puis redémarré). Cause probable : `teleop_clavier` (sur le Pi) republie la dernière vitesse en boucle même sans touche reçue ; si le lien SSH/Wi-Fi gèle, le robot continue. Pas encore corrigé (choix de Ruben).
 
 **Prochaine étape :**
-- Brancher Trig (D21/D22/D23) en direct et Echo (D34/D35/D36) **via un pont diviseur 1 kΩ / 2 kΩ**, puis tester avec un objet à 50 cm devant chaque capteur.
-- Confirmer la charge des batteries (mesurer la 24 V), puis refaire la carte du 2ᵉ étage avec `cartographier.sh etage2`, en suivant `/tmp/alimentation.log`.
+- Refaire la carte quand l'étage est vide : `cartographier.sh esme_v2`, puis tester `localiser.py` dessus, passer `CARTE` de `demarrer_robot.sh` sur la nouvelle carte et refaire les lieux (`lieux.py ajouter NOM`).
+- En carto au clavier : rouler lentement, main près de l'arrêt d'urgence physique. Piste : arrêt auto du clavier sans touche depuis ~1 s (`teleop_clavier.py`, `Deplacer`).
+- Ultrasons : brancher Trig (D21/D22/D23) en direct et Echo (D34/D35/D36) via un pont diviseur 1 kΩ / 2 kΩ, puis tester à 50 cm.
